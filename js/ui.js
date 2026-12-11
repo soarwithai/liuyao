@@ -68,14 +68,21 @@
     };
   }
   var SCENES = [
-    { key: 'none', label: '无分类' },
-    { key: 'career', label: '事业' },
-    { key: 'wealth', label: '财运' },
-    { key: 'love', label: '感情' },
-    { key: 'home', label: '家宅' },
-    { key: 'health', label: '健康' },
-    { key: 'choice', label: '抉择' }
+    { key: 'none', label: '不分场景', hint: '只想通读这一卦的卦意，不落到具体事上。解读以卦辞与大象为主。' },
+    { key: 'career', label: '事业', hint: '可以问：这份工作要不要接、这次竞聘有无机会、要不要换行业、合作能不能成。' },
+    { key: 'wealth', label: '财运', hint: '可以问：这笔投资能不能做、这笔钱何时能回、今年进项如何。别问「我什么时候发财」这类没法验证的问题。' },
+    { key: 'love', label: '感情', hint: '可以问：和这个人合不合适、这段关系还能不能走下去、要不要主动。' },
+    { key: 'home', label: '家宅', hint: '可以问：搬家换房好不好、家里这段时间是否安顺、装修动工择时。' },
+    { key: 'health', label: '健康', hint: '可以问：这段时间身体该注意什么、这个症状要不要去查。注意：卦象不能替代就医。' },
+    { key: 'choice', label: '抉择', hint: '可以问：A 和 B 选哪个、走还是留、现在动还是再等。心里要有明确的两个选项。' }
   ];
+
+  function sceneLabel(key) {
+    for (var i = 0; i < SCENES.length; i++) {
+      if (SCENES[i].key === key) { return SCENES[i].label; }
+    }
+    return '不分场景';
+  }
 
   /* ---------------- 状态 ---------------- */
   var state = {
@@ -233,7 +240,6 @@
   /* ---------------- 结果页 ---------------- */
   function showResult(values) {
     state.result = eng.analyze(values);
-    state.scene = 'none';
     state.yilinState = 'idle';
     renderResult();
     switchScreen('result');
@@ -360,13 +366,10 @@
       html += '</div>';
     }
 
-    /* ④ 场景 */
-    html += '<div class="card"><p class="sec-title">换个场景看</p><div class="chips" id="scene-chips">';
-    SCENES.forEach(function (sc) {
-      html += '<button class="chip' + (state.scene === sc.key ? ' on' : '') +
-        '" type="button" data-scene="' + sc.key + '">' + sc.label + '</button>';
-    });
-    html += '</div><p class="scene-text" id="scene-text">' + esc(sceneText(h, state.scene)) + '</p></div>';
+    /* ④ 本次所问 */
+    html += '<div class="card"><p class="sec-title">本次所问：' + esc(sceneLabel(state.scene)) + '</p>' +
+      '<p class="scene-text" id="scene-text">' + esc(sceneText(h, state.scene)) + '</p>' +
+      '<p class="scene-src">只显示起卦前选定的这一类，其它类别不再列出；想换类别可在结果图下方「重新起卦」回到首页重选。</p></div>';
 
     /* ⑤ 焦氏易林（按需加载） */
     html += '<div class="card"><p class="sec-title">附加参考</p>' +
@@ -389,16 +392,6 @@
     }
 
     /* 事件绑定 */
-    $$('#scene-chips .chip').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        state.scene = btn.getAttribute('data-scene');
-        $$('#scene-chips .chip').forEach(function (b) {
-          b.classList.toggle('on', b === btn);
-        });
-        $('#scene-text').textContent = sceneText(h, state.scene);
-      });
-    });
-
     var yBtn = $('#btn-yilin');
     if (yBtn) { yBtn.addEventListener('click', toggleYilin); }
   }
@@ -690,11 +683,10 @@
     state.values = [];
     state.coins = ['bei', 'bei', 'bei'];
     state.result = null;
-    state.scene = 'none';
     state.yilinState = 'idle';
     renderCoins();
     renderCastHex();
-    switchScreen('cast');
+    switchScreen('start');
   }
 
   /* ---------------- 设置面板 / 术语弹窗 ---------------- */
@@ -747,7 +739,27 @@
       renderCoins();
     });
 
-    $('#btn-to-manual').addEventListener('click', function () { switchScreen('manual'); });
+    /* 首页：类别选择 + 进入摇卦 / 手动录入 */
+    function paintStartScenes() {
+      $$('#start-scenes .chip').forEach(function (b) {
+        b.classList.toggle('on', b.getAttribute('data-scene') === state.scene);
+      });
+      for (var i = 0; i < SCENES.length; i++) {
+        if (SCENES[i].key === state.scene) { $('#start-scene-hint').textContent = SCENES[i].hint; }
+      }
+    }
+    $$('#start-scenes .chip').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.scene = btn.getAttribute('data-scene');
+        paintStartScenes();
+      });
+    });
+    paintStartScenes();
+
+    $('#btn-start-cast').addEventListener('click', function () { switchScreen('cast'); });
+    $('#btn-start-manual').addEventListener('click', function () { switchScreen('manual'); });
+    $('#btn-to-start').addEventListener('click', function () { switchScreen('start'); });
+    $('#btn-back-start').addEventListener('click', function () { switchScreen('start'); });
     $('#btn-back-cast').addEventListener('click', function () { switchScreen('cast'); });
 
     $('#btn-manual-go').addEventListener('click', function () {

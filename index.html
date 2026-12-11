@@ -20,8 +20,42 @@
 
 <main>
 
+  <!-- ============ 〇、使用说明 + 选定问卦类别 ============ -->
+  <section class="screen active" id="screen-start">
+    <div class="card howto-card">
+      <p class="sec-title">六爻怎么用：先静心，再摇钱</p>
+      <ol class="howto-list">
+        <li><b>找三枚一样的硬币。</b>面值相同即可（一元、五角都行）。约定：有字的一面叫「字」，另一面叫「背」。</li>
+        <li><b>合十静心，默念所问。</b>把三枚硬币扣在双掌之间，双手合十摇动，把要问的事在心里默念三遍。一事一卦、一问一卦，问题尽量具体，比如「这份工作要不要接」，别问「我今年运气如何」。</li>
+        <li><b>先选类别。</b>下面先选这次问的是哪一类，解卦时只显示这一类的解读，别类不再列出，免得看着乱。</li>
+        <li><b>掷六次，逐爻记录。</b>每次把三枚硬币掷在桌上，按实际结果点亮「字 / 背」，再点「记下此爻」。第一次是最下面一爻，依次往上叠，共六次。</li>
+        <li><b>看解读的顺序。</b>先读「这次怎么读」（几个动爻、之卦是什么、按朱熹占法该看哪一条），再看卦辞与爻辞原文，最后看本次所选类别的一段话。</li>
+      </ol>
+      <p class="howto-note">换算：三背 = 老阳 9，两背一字 = 少阴 8，一背两字 = 少阳 7，三字 = 老阴 6；其中 9、6 为动爻，会变出之卦。</p>
+    </div>
+
+    <div class="card">
+      <p class="sec-title">这次想问哪一类？</p>
+      <div class="chips" id="start-scenes">
+        <button class="chip on" type="button" data-scene="none">不分场景</button>
+        <button class="chip" type="button" data-scene="career">事业</button>
+        <button class="chip" type="button" data-scene="wealth">财运</button>
+        <button class="chip" type="button" data-scene="love">感情</button>
+        <button class="chip" type="button" data-scene="home">家宅</button>
+        <button class="chip" type="button" data-scene="health">健康</button>
+        <button class="chip" type="button" data-scene="choice">抉择</button>
+      </div>
+      <p class="scene-hint" id="start-scene-hint"></p>
+    </div>
+
+    <div class="cast-actions">
+      <button class="btn primary" id="btn-start-cast" type="button">开始摇卦</button>
+    </div>
+    <p class="switch-line">已经用别的方式摇完了？<button class="link-btn" id="btn-start-manual" type="button">手动录入 6·7·8·9</button></p>
+  </section>
+
   <!-- ============ 一、起卦 ============ -->
-  <section class="screen active" id="screen-cast">
+  <section class="screen" id="screen-cast">
     <p class="step-label" id="cast-step">第 1 次 · 初爻</p>
     <p class="hint">投一次三枚硬币，按实际结果点亮每一枚是「字」还是「背」。默认三枚都算「背」，哪一枚是「字」就点它一下；六次从下往上叠成一卦。</p>
 
@@ -52,7 +86,7 @@
       <p class="muted" id="cast-progress" style="margin-top:12px">已记 0 / 6 爻</p>
     </div>
 
-    <p class="switch-line">已经摇过了？<button class="link-btn" id="btn-to-manual" type="button">手动录入 6·7·8·9</button></p>
+    <p class="switch-line"><button class="link-btn" id="btn-to-start" type="button">← 回上一步（改类别 / 看说明）</button></p>
   </section>
 
   <!-- ============ 二、手动录入 ============ -->
@@ -68,6 +102,7 @@
     <div class="cast-actions">
       <button class="btn primary" id="btn-manual-go" type="button">开始解卦</button>
       <button class="btn ghost" id="btn-back-cast" type="button">返回摇卦</button>
+      <button class="btn ghost" id="btn-back-start" type="button">回上一步</button>
     </div>
   </section>
 
