@@ -18,7 +18,11 @@
     return '<i class="qmark" data-term="' + esc(term) + '">?</i>';
   }
 
-  var POS_LABEL = ['初爻', '二爻', '三爻', '四爻', '五爻', '上爻'];
+  /* 场景短键 → 文案文件的键 */
+  var SCENE_SHORT = { career: 'ce', wealth: 'we', love: 'lo', home: 'ho', health: 'he', choice: 'ch' };
+
+  var POS_LABEL = ['第1次', '第2次', '第3次', '第4次', '第5次', '第6次'];
+  var POS_WHERE = ['最下一位', '下数第二', '下数第三', '上数第三', '上数第二', '最上一位'];
   var CN_NUM = ['零', '一', '两', '三', '四', '五', '六'];
   var ORD = ['一', '二', '三', '四', '五', '六'];
 
@@ -32,13 +36,13 @@
 
   /* 六个数 → 一段读卦导读，说明动爻、之卦、看哪一条 */
   var RULE_ONELINE = [
-    '六爻皆静，直接以本卦卦辞为断',
-    '一爻独动，就看本卦这一爻的爻辞',
-    '两爻同动，两条爻辞都要看，以位置靠上的那一爻为主',
-    '三爻动，以本卦卦辞为主，再参看之卦卦辞',
-    '四爻动，就看之卦里两条没动的爻，以靠下的那一爻为主',
-    '五爻动，就看之卦里唯一没动的那一爻',
-    '六爻全动，乾、坤两卦看「用九」「用六」，其余各卦看之卦卦辞'
+    '六次都没翻，就看这一整卦的话',
+    '只有一处翻了，就看那一处的话',
+    '两处翻了，两处的话都看，以靠上的那处为主',
+    '三处翻了，先看原来这一卦，再看变出的那一卦',
+    '四处翻了，看变出的卦里两处没翻的，以靠下的为主',
+    '五处翻了，看变出的卦里唯一没翻的那一处',
+    '六处全翻，乾、坤两卦看「用九」「用六」，其余看变出的那一卦'
   ];
 
   var FACE_WORDS = { 9: '三背', 8: '两背一字', 7: '一背两字', 6: '三字' };
@@ -54,19 +58,19 @@
 
     var rows = data.values.map(function (v, i) {
       var notes = eng.VALUE_META[v];
-      return '第' + ORD[i] + '次（' + POS_LABEL[i] + '）' + FACE_WORDS[v] + ' → ' +
+      return '第' + ORD[i] + '次（' + POS_WHERE[i] + '）' + FACE_WORDS[v] + ' → ' +
         notes.name + ' ' + v + (notes.moving ? '（会变）' : '（不变）');
     }).join('；');
 
     var s = '这就是「' + h.fullName + '」。';
 
     if (n === 0) {
-      s += '六爻都不动，没有变卦，只看这一卦。';
+      s += '六次一处都没翻，就只看这一卦。';
     } else {
       var names = data.movingIdx.map(function (i) {
         return POS_LABEL[i];
       }).join('、');
-      s += '会动的是' + names + '，' + CN_NUM[n] + '处要变，变完落成「' + ch.fullName + '」——前半是眼下的处境，后半是往哪走。';
+      s += '翻的是' + names + '，共' + CN_NUM[n] + '处，翻完变成「' + ch.fullName + '」——前半是眼下的处境，后半是往哪走。';
     }
 
     s += '按朱熹《易学启蒙》记的通行占法，' + RULE_ONELINE[n] + '。';
@@ -74,7 +78,7 @@
     return {
       list: '你六次摇出来的顺序，从下往上：' + rows,
       text: s,
-      tip: n === 0 ? '先看上面那段白话；想知道凭什么这么断，再看卦辞与大象。' : '先看上面那段白话；想追到原文，就看下面给的那几条爻辞。'
+      tip: n === 0 ? '先看上面那段白话；想知道凭什么这么断，再看整卦的话。' : '先看上面那段白话；想追到原文，就看下面列的那几处。'
     };
   }
 
@@ -267,7 +271,7 @@
     var box = $('#cast-hex');
     box.innerHTML = '';
     box.appendChild(buildHex(bits, moving, { mark: true }));
-    $('#cast-progress').textContent = '已记 ' + state.values.length + ' / 6 爻';
+    $('#cast-progress').textContent = '已记 ' + state.values.length + ' / 6 次';
   }
 
   function renderCoins() {
@@ -286,12 +290,12 @@
     var backs = state.coins.filter(function (f) { return f === 'bei'; }).length;
     var words = backs === 3 ? '三背' : backs === 2 ? '两背一字' : backs === 1 ? '一背两字' : '三字';
     var html = words + ' → <b>' + meta.name + ' ' + v + '</b>';
-    if (meta.moving) { html += ' <span class="mv">动爻 ' + (v === 9 ? '○' : '×') + '</span>'; }
+    if (meta.moving) { html += ' <span class="mv">会变 ' + (v === 9 ? '○' : '×') + '</span>'; }
     html += qmark(meta.name);
     $('#cast-preview').innerHTML = html;
 
     var step = Math.min(state.values.length + 1, 6);
-    $('#cast-step').textContent = '第 ' + step + ' 次 · ' + POS_LABEL[step - 1];
+    $('#cast-step').textContent = '第 ' + step + ' 次 · ' + POS_WHERE[step - 1];
   }
 
   function commitCast() {
@@ -305,7 +309,7 @@
     if (nudge) { nudge.hidden = true; }
 
     if (state.values.length === 6) {
-      $('#cast-step').textContent = '六爻已成';
+      $('#cast-step').textContent = '六次都摇完了';
       setTimeout(function () { showResult(state.values.slice()); }, 380);
     }
   }
@@ -315,7 +319,7 @@
     var grid = $('#manual-grid');
     var html = '';
     for (var i = 0; i < 6; i++) {
-      html += '<label><span class="lb">' + POS_LABEL[i] + '</span>' +
+      html += '<label><span class="lb">第 ' + (i + 1) + ' 次<small>' + POS_WHERE[i] + '</small></span>' +
         '<select data-idx="' + i + '">' +
         '<option value="6">6</option>' +
         '<option value="7" selected>7</option>' +
@@ -347,7 +351,7 @@
     var hex = r.from === 'primary' ? data.primary : data.changed;
     if (!hex) { return ''; }
     if (r.kind === 'judgment') { return '卦辞'; }
-    if (r.kind === 'line') { return eng.lineName(r.idx, hex.bits[r.idx] === 1); }
+    if (r.kind === 'line') { return POS_LABEL[r.idx] + '摇出的那一处'; }
     if (r.kind === 'yong') { return hex.seq === 1 ? '用九' : '用六'; }
     return '';
   }
@@ -373,12 +377,12 @@
 
   function renderRefs(data) {
     return data.plan.refs.map(function (r) {
-      var from = r.from === 'primary' ? '本卦' : '之卦';
+      var from = r.from === 'primary' ? '这一卦' : '变出的卦';
       var mainTag = r.main ? '<span class="tag main-tag">为主</span>' : '';
       var pt = refPlain(r, data);
       return '<div class="ref-item' + (r.main ? ' main' : '') + '">' +
         '<div class="ref-head"><span class="tag">' + from + '</span>' +
-        esc(refLabel(r, data)) + ' ' + mainTag + '</div>' +
+        '<span class="ref-name">' + esc(refLabel(r, data)) + '</span> ' + mainTag + '</div>' +
         '<p class="ref-body">' + esc(refBody(r, data)) + '</p>' +
         (pt ? '<p class="ref-plain">白话：' + esc(pt) + '</p>' : '') +
         '</div>';
@@ -389,6 +393,8 @@
     if (key === 'none') {
       return '先不分类的时候，读卦辞与大象最要紧。这一卦的自处之道是：' + h.image;
     }
+    var plain = (window.ZG && ZG.scenesPlain && ZG.scenesPlain[h.seq]) || null;
+    if (plain && plain[SCENE_SHORT[key]]) { return plain[SCENE_SHORT[key]]; }
     var own = h.scenes && h.scenes[key];
     if (own) { return own; }
     var g = GENERIC[key] || GENERIC.none;
@@ -399,11 +405,11 @@
   /* 这一卦在动还是不动，动在哪一段 */
   function moveLine(h, data) {
     if (!data || !data.movingIdx || !data.movingIdx.length) {
-      return '六爻都不动，事情大体按现在的样子走，不必刻意改道。';
+      return '六次一处都没翻，事情大体按现在的样子走，不必刻意改道。';
     }
     var idx = data.movingIdx[data.movingIdx.length - 1];
     var names = data.movingIdx.map(function (i) { return POS_LABEL[i]; }).join('、');
-    return '动的是' + names + '，变数主要落在' + POS_LABEL[idx] + '——' + POS_STAGE[idx] + '。';
+    return '翻的是' + names + '，变数主要落在' + POS_LABEL[idx] + '——' + POS_STAGE[idx] + '。';
   }
 
   /* 现在可以怎么做：按静 / 一爻动 / 两爻动 / 多爻动给两句行动提示 */
@@ -483,7 +489,7 @@
     if (ch) {
       html += '<p class="plain-move">这一卦有变：走向「' + esc(ch.fullName) + '」——' +
         esc(String(gistOf(ch)).replace(/。+$/, '')) + '。' +
-        '前半看本卦的处境，后半看之卦的出路，中间的转折就是那些动爻。</p>';
+        '前半是眼下的处境，后半是翻过去之后的出路，中间那几处就是转折。</p>';
     }
     var askP = askParagraph(data, h);
     if (askP) {
@@ -500,7 +506,7 @@
       '<p class="act-line"><span class="act-tag ok">宜</span>' + esc(acts[0]) + '</p>' +
       '<p class="act-line"><span class="act-tag no">忌</span>' + esc(acts[1]) + '</p></div>' +
       (ph && ph.j ? '<p class="plain-body">卦辞直译：' + esc(ph.j) + '</p>' : '') +
-      (ch && chPlain && chPlain.j ? '<p class="plain-body">之卦直译：' + esc(chPlain.j) + '</p>' : '') +
+      (ch && chPlain && chPlain.j ? '<p class="plain-body">变出的卦直译：' + esc(chPlain.j) + '</p>' : '') +
       '<p class="plain-foot">下面几块是卦的原文与取用规矩，想深究再看。</p></div>';
 
     /* ② 卦图与卦名 */
@@ -511,10 +517,10 @@
       '<p class="hex-sub">第 ' + h.seq + ' 卦 · ' + esc(h.notation) + '</p>' +
       '<div class="badges"><span class="badge">' + esc(data.plan.tag) + '</span>' +
       (multi ? '<span class="badge gold">' + data.movingIdx.map(function (i) {
-        return eng.lineName(i, h.bits[i] === 1);
-      }).join('、') + ' 动</span>' : '') + '</div>' +
+        return POS_LABEL[i];
+      }).join('、') + ' 翻了</span>' : '') + '</div>' +
       (ch ? '<div class="changed-row"><div class="changed-info">' +
-        '<div class="t">之卦</div>' +
+        '<div class="t">变出的卦</div>' +
         '<div class="n">' + esc(ch.fullName) + '</div>' +
         '<div class="t">第 ' + ch.seq + ' 卦</div>' +
         '<div class="t">' + esc(ch.notation) + '</div></div>' +
@@ -529,12 +535,12 @@
       '<p class="intro-tip">' + esc(intro.tip) + '</p></div>';
 
     /* ④ 断卦取用 */
-    html += '<div class="card"><p class="sec-title">断卦取用 ' + qmark('动爻') + '</p>' +
+    html += '<div class="card"><p class="sec-title">以哪一句为准</p>' +
       '<p class="rule-text">' + esc(data.plan.text) + '</p>' +
       renderRefs(data) + '</div>';
 
     /* ⑤ 原文 */
-    html += '<div class="card"><p class="sec-title">本卦原文</p>' +
+    html += '<div class="card"><p class="sec-title">这一卦的原文</p>' +
       '<p class="judgment-text">' + esc(h.judgment) + '</p>' +
       (ph && ph.j ? '<p class="plain-text">白话：' + esc(ph.j) + '</p>' : '');
     if (s.tuan) {
@@ -547,14 +553,13 @@
 
     /* ⑥ 动爻 */
     if (multi) {
-      html += '<div class="card"><p class="sec-title">动爻 · 自初爻至上爻</p>';
+      html += '<div class="card"><p class="sec-title">翻的那几处 · 从下往上</p>';
       data.movingIdx.forEach(function (i) {
         var yang = h.bits[i] === 1;
         var line = h.lines[i];
         html += '<div class="line-item">' +
-          '<div class="line-head"><span class="line-name">' + esc(eng.lineName(i, yang)) + '</span>' +
-          '<span class="line-pos">' + POS_LABEL[i] + ' · ' +
-          (i <= 1 ? '内卦' : i >= 3 ? '外卦' : '交界') + '</span></div>' +
+          '<div class="line-head"><span class="line-name">' + POS_LABEL[i] + '摇出的这一处</span>' +
+          '<span class="line-pos">' + POS_WHERE[i] + ' · ' + esc(eng.lineName(i, yang)) + '</span></div>' +
           '<p class="line-text">' + esc(line[0]) + '</p>' +
           ((ph && ph.l && ph.l[i]) ? '<p class="line-plain">白话：' + esc(ph.l[i]) + '</p>' : '') +
           (s.xiang ? '<p class="line-xiang">象曰：' + esc(line[1]) + '</p>' : '') +
@@ -599,7 +604,7 @@
     var seqA = data.primary.seq;
     var seqB = data.changed ? data.changed.seq : data.primary.seq;
     var key = seqA + '_' + seqB;
-    var title = data.primary.fullName + (data.changed ? ' → ' + data.changed.fullName : '（静卦，无之卦）');
+    var title = data.primary.fullName + (data.changed ? ' → ' + data.changed.fullName : '（六次都没翻，没有变卦）');
 
     function paint(text) {
       var plainMap = (state.yilin && state.yilin._plain) || {};
@@ -716,8 +721,8 @@
 
     if (data.movingIdx.length) {
       hy += 4;
-      parts.push(text('动爻：' + data.movingIdx.map(function (idx) {
-        return eng.lineName(idx, h.bits[idx] === 1);
+      parts.push(text('翻的那几处：' + data.movingIdx.map(function (idx) {
+        return POS_LABEL[idx];
       }).join('、'), tx, 20, '#b03a2e', { y: hy + 18 }));
       hy += 34;
     }
@@ -731,7 +736,7 @@
 
     /* 之卦 */
     if (ch) {
-      parts.push(text('之卦：' + ch.fullName + '（第 ' + ch.seq + ' 卦）', PAD, 24, '#2c2a26', { y: y }));
+      parts.push(text('变出的卦：' + ch.fullName + '（第 ' + ch.seq + ' 卦）', PAD, 24, '#2c2a26', { y: y }));
       y += 42;
     }
 
@@ -756,7 +761,7 @@
 
     /* 取用爻辞（最多两条，避免过长） */
     data.plan.refs.slice(0, 2).forEach(function (r) {
-      var from = r.from === 'primary' ? '本卦' : '之卦';
+      var from = r.from === 'primary' ? '这一卦' : '变出的卦';
       parts.push(text(from + ' · ' + refLabel(r, data), PAD, 19, '#a8823c', { y: y }));
       y += 28;
       wrapText(refBody(r, data), 21, INNER).forEach(function (ln) {
@@ -780,7 +785,7 @@
     });
     if (!shownJudgment) {
     y += 6;
-    parts.push(text('本卦卦辞', PAD, 20, '#a8823c', { y: y, weight: 600 }));
+    parts.push(text('这一卦的话', PAD, 20, '#a8823c', { y: y, weight: 600 }));
     y += 30;
     wrapText(h.judgment, 21, INNER).forEach(function (ln) {
       parts.push(text(ln, PAD, 21, '#2c2a26', { y: y }));

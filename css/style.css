@@ -354,6 +354,7 @@ details.fold p { margin: 10px 0 0; font-size: 14px; line-height: 1.9; color: #3d
   margin-right: 6px;
   font-size: 11px;
 }
+.ref-head .ref-name { color: var(--ink); }
 .ref-head .main-tag {
   background: var(--red-soft);
   color: var(--red);
