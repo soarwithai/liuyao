@@ -207,6 +207,9 @@
     renderCoins();
     renderCastHex();
 
+    var nudge = $('#cast-nudge');
+    if (nudge) { nudge.hidden = true; }
+
     if (state.values.length === 6) {
       $('#cast-step').textContent = '六爻已成';
       setTimeout(function () { showResult(state.values.slice()); }, 380);
@@ -729,6 +732,8 @@
       btn.addEventListener('click', function () {
         state.coins[i] = state.coins[i] === 'bei' ? 'zi' : 'bei';
         renderCoins();
+        var nudge = $('#cast-nudge');
+        if (nudge) { nudge.hidden = false; }
       });
     });
 

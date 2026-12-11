@@ -683,3 +683,15 @@ details.fold p { margin: 10px 0 0; font-size: 14px; line-height: 1.9; color: #3d
   line-height: 1.7;
   color: #9a938a;
 }
+
+/* 起卦页「记得记下此爻」提醒 */
+.cast-nudge {
+  margin: 0 0 14px;
+  padding: 9px 12px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: #8a5a2b;
+  background: #fbf3e6;
+  border-left: 3px solid #d9a441;
+  border-radius: 6px;
+}
