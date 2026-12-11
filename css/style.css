@@ -862,3 +862,18 @@ details.fold p { margin: 10px 0 0; font-size: 14px; line-height: 1.9; color: #3d
   background: #fffdf8;
 }
 .ask-text { margin: 0; font-size: 14px; line-height: 1.95; color: #4c463c; }
+
+/* ---------- 结果页：卦文与解读 ---------- */
+.txt-item { padding: 12px 0; border-bottom: 1px dashed var(--line); }
+.txt-item:last-child { border-bottom: 0; padding-bottom: 0; }
+.txt-head { margin: 0 0 4px; font-size: 11px; letter-spacing: 1px; color: var(--gold); }
+.txt-body { margin: 0; font-size: 16px; line-height: 1.9; color: var(--ink); }
+
+.read-card .read-body { margin: 0 0 14px; font-size: 15px; line-height: 2; color: var(--ink); }
+.read-card .read-body:last-child { margin-bottom: 0; }
+.read-card .read-lead { color: var(--gold); }
+.read-card .read-scene {
+  margin: 0; padding: 10px 12px; border-left: 2px solid var(--gold);
+  background: rgba(168, 130, 60, .07); border-radius: 4px;
+  font-size: 14px; line-height: 1.9; color: var(--ink-soft);
+}

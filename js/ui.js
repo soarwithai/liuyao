@@ -53,35 +53,6 @@
     return g || h.gist;
   }
 
-  function buildIntro(data) {
-    var h = data.primary, ch = data.changed, n = data.movingIdx.length;
-
-    var rows = data.values.map(function (v, i) {
-      var notes = eng.VALUE_META[v];
-      return '第' + ORD[i] + '次（' + POS_WHERE[i] + '）' + FACE_WORDS[v] + ' → ' +
-        notes.name + ' ' + v + (notes.moving ? '（会变）' : '（不变）');
-    }).join('；');
-
-    var s = '这就是「' + h.fullName + '」。';
-
-    if (n === 0) {
-      s += '六次一处都没翻，就只看这一卦。';
-    } else {
-      var names = data.movingIdx.map(function (i) {
-        return POS_LABEL[i];
-      }).join('、');
-      s += '翻的是' + names + '，共' + CN_NUM[n] + '处，翻完变成「' + ch.fullName + '」——前半是眼下的处境，后半是往哪走。';
-    }
-
-    s += '按朱熹《易学启蒙》记的通行占法，' + RULE_ONELINE[n] + '。';
-
-    return {
-      list: '你六次摇出来的顺序，从下往上：' + rows,
-      text: s,
-      tip: n === 0 ? '先看上面那段白话；想知道凭什么这么断，再看整卦的话。' : '先看上面那段白话；想追到原文，就看下面列的那几处。'
-    };
-  }
-
   var SCENES = [
     { key: 'career', label: '事业', hint: '可以问：这份工作要不要接、这次竞聘有无机会、要不要换行业、合作能不能成。' },
     { key: 'wealth', label: '财运', hint: '可以问：这笔投资能不能做、这笔钱何时能回、今年进项如何。别问「我什么时候发财」这类没法验证的问题。' },
@@ -109,59 +80,6 @@
     none: { focus: '不分类时，读的是这一卦本身的处境与自处之道。', judge: '先看局势，再看自己的位置，最后看该进还是该守。' }
   };
 
-  /* 填空：每类三格，可选。填了就把话说到你这件事上 */
-  var ASK_FIELDS = {
-    career: [
-      { k: 'a', label: '要问的是哪件事', ex: '这家公司的 offer 要不要接' },
-      { k: 'b', label: '你最在意什么', ex: '给的钱、还是人好不好处' },
-      { k: 'c', label: '时限或眼下情形', ex: '两周内要给答复' }
-    ],
-    wealth: [
-      { k: 'a', label: '这笔钱投在哪', ex: '要不要再加仓这只基金' },
-      { k: 'b', label: '你最在意什么', ex: '会不会亏、多久能回本' },
-      { k: 'c', label: '打算拿多久', ex: '半年左右' }
-    ],
-    love: [
-      { k: 'a', label: '关系里的那个人', ex: '交往半年的他' },
-      { k: 'b', label: '你最想弄清什么', ex: '他到底想不想认真' },
-      { k: 'c', label: '眼下情形', ex: '最近两周没怎么联系' }
-    ],
-    home: [
-      { k: 'a', label: '房子或家事', ex: '看中的这套二手房' },
-      { k: 'b', label: '你最在意什么', ex: '采光、噪音、还是价钱' },
-      { k: 'c', label: '时间', ex: '月底前要交定金' }
-    ],
-    health: [
-      { k: 'a', label: '哪里不舒服', ex: '右眼下眼皮肿了个包' },
-      { k: 'b', label: '多久了', ex: '三四天，不痛' },
-      { k: 'c', label: '最担心什么', ex: '要不要去医院查' }
-    ],
-    exam: [
-      { k: 'a', label: '哪场考试或评比', ex: '下个月的雅思' },
-      { k: 'b', label: '最担心哪一头', ex: '口语还是听力' },
-      { k: 'c', label: '还剩多久', ex: '三周' }
-    ],
-    travel: [
-      { k: 'a', label: '去哪、办什么事', ex: '周末去慕尼黑办签证' },
-      { k: 'b', label: '你最怕什么', ex: '白跑一趟' },
-      { k: 'c', label: '时间安排', ex: '周六上午去' }
-    ],
-    thing: [
-      { k: 'a', label: '要的是什么', ex: '演唱会抽到的看台票' },
-      { k: 'b', label: '你最在意什么', ex: '离舞台远不远、值不值这个价' },
-      { k: 'c', label: '什么时候用', ex: '下个月 12 号' }
-    ],
-    choice: [
-      { k: 'a', label: '两个选项', ex: '留在原单位，还是去新公司' },
-      { k: 'b', label: '你最在意什么', ex: '稳定，还是成长' },
-      { k: 'c', label: '什么时候必须定', ex: '这个月底' }
-    ],
-    none: [
-      { k: 'a', label: '想弄明白的事', ex: '最近整体的状态' },
-      { k: 'b', label: '你最在意什么', ex: '该进还是该守' },
-      { k: 'c', label: '时间', ex: '这一两个月' }
-    ]
-  };
 
   /* 动爻落在哪一段，用一句短话点出来 */
   var POS_STAGE = [
@@ -350,43 +268,10 @@
   function refLabel(r, data) {
     var hex = r.from === 'primary' ? data.primary : data.changed;
     if (!hex) { return ''; }
-    if (r.kind === 'judgment') { return '卦辞'; }
-    if (r.kind === 'line') { return POS_LABEL[r.idx] + '摇出的那一处'; }
+    if (r.kind === 'judgment') { return '整卦的话'; }
+    if (r.kind === 'line') { return eng.lineName(r.idx, hex.bits[r.idx] === 1); }
     if (r.kind === 'yong') { return hex.seq === 1 ? '用九' : '用六'; }
     return '';
-  }
-
-  function refBody(r, data) {
-    var hex = r.from === 'primary' ? data.primary : data.changed;
-    if (!hex) { return ''; }
-    if (r.kind === 'judgment') { return hex.judgment; }
-    if (r.kind === 'line') { return hex.lines[r.idx][0]; }
-    if (r.kind === 'yong') { return hex.yong ? hex.yong[0] : ''; }
-    return '';
-  }
-
-  function refPlain(r, data) {
-    var hex = r.from === 'primary' ? data.primary : data.changed;
-    if (!hex) { return ''; }
-    var p = plainOf(hex.seq);
-    if (!p) { return ''; }
-    if (r.kind === 'judgment') { return p.j || ''; }
-    if (r.kind === 'line' && p.l) { return p.l[r.idx] || ''; }
-    return '';
-  }
-
-  function renderRefs(data) {
-    return data.plan.refs.map(function (r) {
-      var from = r.from === 'primary' ? '这一卦' : '变出的卦';
-      var mainTag = r.main ? '<span class="tag main-tag">为主</span>' : '';
-      var pt = refPlain(r, data);
-      return '<div class="ref-item' + (r.main ? ' main' : '') + '">' +
-        '<div class="ref-head"><span class="tag">' + from + '</span>' +
-        '<span class="ref-name">' + esc(refLabel(r, data)) + '</span> ' + mainTag + '</div>' +
-        '<p class="ref-body">' + esc(refBody(r, data)) + '</p>' +
-        (pt ? '<p class="ref-plain">白话：' + esc(pt) + '</p>' : '') +
-        '</div>';
-    }).join('');
   }
 
   function sceneText(h, key) {
@@ -412,168 +297,48 @@
     return '翻的是' + names + '，变数主要落在' + POS_LABEL[idx] + '——' + POS_STAGE[idx] + '。';
   }
 
-  /* 现在可以怎么做：按静 / 一爻动 / 两爻动 / 多爻动给两句行动提示 */
-  function actionLines(data) {
-    var n = data.movingIdx.length;
-    var ch = data.changed;
-    if (n === 0) {
-      return [
-        '按现在的做法往下走，把手上这件事做扎实，不必因为一卦就改道。',
-        '临时起意大动，或者反复重摇、直到摇出自己喜欢的那一卦。'
-      ];
-    }
-    if (n === 1) {
-      var i = data.movingIdx[0];
-      return [
-        '把力气放在' + POS_LABEL[i] + '摇出来的那一位（' + POS_WHERE[i] + '）：' + POS_STAGE[i] + '，就在这儿使劲。',
-        '跳过去谈后面的事，或者指望它自己会变。'
-      ];
-    }
-    if (n === 2) {
-      var lo = data.movingIdx[0], hi = data.movingIdx[1];
-      return [
-        '先看' + POS_LABEL[lo] + '摇出来的那一位（' + POS_WHERE[lo] + '，起因与条件），再看' + POS_LABEL[hi] + '摇出来的那一位（' + POS_WHERE[hi] + '，结果与去处），把两处的衔接理顺。',
-        '只盯一处，忽略另一处的条件。'
-      ];
-    }
-    return [
-      '局面整体在换，先定方向（走向' + (ch ? ch.fullName : '新的一卦') + '），再分步动，一步一步看反应。',
-      '多头并进、同一时间改太多事。'
-    ];
-  }
-
-  /* 把填空和卦拼成一段白话 */
-  function askParagraph(data, h) {
-    var a = state.ask || {};
-    var filled = [a.a, a.b, a.c].filter(function (x) { return x && x.trim(); });
-    if (!filled.length) { return ''; }
-    var g = GENERIC[state.scene] || GENERIC.none;
-    var gist = String(gistOf(h) || '').replace(/。+$/, '');
-    var sentences = [];
-
-    var head = '你说的这一件是「' + (a.a || '这件事') + '」';
-    if (a.c && a.c.trim()) { head += '，时间上「' + a.c.trim() + '」'; }
-    if (a.b && a.b.trim()) { head += '，你最在意「' + a.b.trim() + '」'; }
-    sentences.push(head + '。');
-
-    sentences.push('放到这一卦上看：' + gist + '。');
-    sentences.push(moveLine(h, data));
-
-    var judge = (g.judge || '').split('；')[0].replace(/。$/, '');
-    if (judge) { sentences.push('就你在意的这一层：' + judge + '。'); }
-
-    sentences.push('卦不打分，只把局面的轻重告诉你；具体那一步，还得你自己拿主意。');
-    return sentences.join('');
-  }
-
   function renderResult() {
     var data = state.result;
     if (!data || !data.primary) { return; }
     var h = data.primary, ch = data.changed;
     var s = state.settings;
-    var multi = data.movingIdx.length;
 
     var html = '';
 
-    /* 〇 免责声明：放页首，先让人看见 */
-    html += '<div class="card notice-card"><p class="notice-title">请先读这一句</p>' +
-      '<p class="notice-text">本工具为传统易学文化学习参考，只是古人的象喻思路，<b>不构成人生、投资、医疗决策依据</b>；有实事要定，请依常识、专业意见与实际条件判断。</p></div>';
+    /* ① 免责声明 */
+    html += '<div class="card notice-card"><p class="notice-text">本工具为传统易学文化学习参考，只是古人的象喻思路，<b>不构成人生、投资、医疗决策依据</b>；有实事要定，请依常识、专业意见与实际条件判断。</p></div>';
 
-    /* ① 总体解读：先给看得懂的白话，再落到你问的事，最后给行动提示 */
-    var ph = plainOf(h.seq);
-    var chPlain = ch ? plainOf(ch.seq) : null;
-    var acts = actionLines(data);
-    html += '<div class="card plain-card"><p class="sec-title">总体解读' +
-      (state.scene !== 'none' ? ' · ' + esc(sceneLabel(state.scene)) : '') + '</p>' +
-      '<p class="plain-lead">' + esc(h.fullName) + '：' + esc(gistOf(h)) + '</p>';
-    if (ch) {
-      html += '<p class="plain-move">这一卦有变：走向「' + esc(ch.fullName) + '」——' +
-        esc(String(gistOf(ch)).replace(/。+$/, '')) + '。' +
-        '前半是眼下的处境，后半是翻过去之后的出路，中间那几处就是转折。</p>';
-    }
-    var askP = askParagraph(data, h);
-    if (askP) {
-      html += '<div class="ask-block"><p class="scene-label">照你填的问</p>' +
-        '<p class="ask-text">' + esc(askP) + '</p></div>';
-    }
-    var ownScene = !!(h.scenes && h.scenes[state.scene]);
-    if (!(askP && !ownScene)) {
-      html += '<div class="scene-block"><p class="scene-label">就你问的「' + esc(sceneLabel(state.scene)) + '」</p>' +
-        '<p class="scene-text">' + esc(sceneText(h, state.scene)) + '</p></div>';
-    }
-    html +=
-      '<div class="act-block"><p class="scene-label">现在可以怎么做</p>' +
-      '<p class="act-line"><span class="act-tag ok">宜</span>' + esc(acts[0]) + '</p>' +
-      '<p class="act-line"><span class="act-tag no">忌</span>' + esc(acts[1]) + '</p></div>' +
-      (ph && ph.j ? '<p class="plain-body">卦辞直译：' + esc(ph.j) + '</p>' : '') +
-      (ch && chPlain && chPlain.j ? '<p class="plain-body">变出的卦直译：' + esc(chPlain.j) + '</p>' : '') +
-      '<p class="plain-foot">下面几块是卦的原文与取用规矩，想深究再看。</p></div>';
-
-    /* ② 卦图与卦名 */
+    /* ② 卦图：本卦与变卦 */
     html += '<div class="card result-head">' +
       '<div class="hex-col"><div id="hex-primary"></div></div>' +
       '<div class="head-body">' +
       '<p class="hex-name">' + esc(h.fullName) + '</p>' +
       '<p class="hex-sub">第 ' + h.seq + ' 卦 · ' + esc(h.notation) + '</p>' +
-      '<div class="badges"><span class="badge">' + esc(data.plan.tag) + '</span>' +
-      (multi ? '<span class="badge gold">' + data.movingIdx.map(function (i) {
-        return POS_LABEL[i];
-      }).join('、') + ' 翻了</span>' : '') + '</div>' +
       (ch ? '<div class="changed-row"><div class="changed-info">' +
-        '<div class="t">变出的卦</div>' +
+        '<div class="t">变出来的卦</div>' +
         '<div class="n">' + esc(ch.fullName) + '</div>' +
-        '<div class="t">第 ' + ch.seq + ' 卦</div>' +
-        '<div class="t">' + esc(ch.notation) + '</div></div>' +
+        '<div class="t">第 ' + ch.seq + ' 卦 · ' + esc(ch.notation) + '</div></div>' +
         '<div id="hex-changed"></div></div>' : '') +
       '</div></div>';
 
-    /* ③ 这次怎么读：六个数 → 动爻 / 之卦 / 看哪一条 */
-    var intro = buildIntro(data);
-    html += '<div class="card intro-card"><p class="sec-title">这次怎么读</p>' +
-      '<p class="intro-list">' + esc(intro.list) + '</p>' +
-      '<p class="intro-text">' + esc(intro.text) + '</p>' +
-      '<p class="intro-tip">' + esc(intro.tip) + '</p></div>';
+    /* ③ 卦文：只列这次要读的原文，不讲怎么推出来的 */
+    html += '<div class="card"><p class="sec-title">卦文</p>' + renderTexts(data) + '</div>';
 
-    /* ④ 断卦取用 */
-    html += '<div class="card"><p class="sec-title">以哪一句为准</p>' +
-      '<p class="rule-text">' + esc(data.plan.text) + '</p>' +
-      renderRefs(data) + '</div>';
+    /* ④ 卦文解读：详细白话，通用、留余地 */
+    html += '<div class="card read-card"><p class="sec-title">卦文解读</p>' +
+      '<p class="read-body">' + esc(readingOf(h.seq)) + '</p>' +
+      (ch ? '<p class="read-body"><span class="read-lead">事情往后走，会转到「' + esc(ch.fullName) + '」这一卦：</span>' +
+        esc(readingOf(ch.seq)) + '</p>' : '') +
+      (state.scene !== 'none'
+        ? '<p class="read-scene">落到你问的「' + esc(sceneLabel(state.scene)) + '」上：' + esc(sceneText(h, state.scene)) + '</p>'
+        : '') +
+      '</div>';
 
-    /* ⑤ 原文 */
-    html += '<div class="card"><p class="sec-title">这一卦的原文</p>' +
-      '<p class="judgment-text">' + esc(h.judgment) + '</p>' +
-      (ph && ph.j ? '<p class="plain-text">白话：' + esc(ph.j) + '</p>' : '');
-    if (s.tuan) {
-      html += '<details class="fold"><summary>彖传 ' + qmark('彖') + '</summary><p>' + esc(h.tuan) + '</p></details>';
-    }
-    if (s.image) {
-      html += '<details class="fold"><summary>大象传 ' + qmark('大象') + '</summary><p>' + esc(h.image) + '</p></details>';
-    }
-    html += '</div>';
-
-    /* ⑥ 动爻 */
-    if (multi) {
-      html += '<div class="card"><p class="sec-title">翻的那几处 · 从下往上</p>';
-      data.movingIdx.forEach(function (i) {
-        var yang = h.bits[i] === 1;
-        var line = h.lines[i];
-        html += '<div class="line-item">' +
-          '<div class="line-head"><span class="line-name">' + POS_LABEL[i] + '摇出的这一处</span>' +
-          '<span class="line-pos">' + POS_WHERE[i] + ' · ' + esc(eng.lineName(i, yang)) + '</span></div>' +
-          '<p class="line-text">' + esc(line[0]) + '</p>' +
-          ((ph && ph.l && ph.l[i]) ? '<p class="line-plain">白话：' + esc(ph.l[i]) + '</p>' : '') +
-          (s.xiang ? '<p class="line-xiang">象曰：' + esc(line[1]) + '</p>' : '') +
-          (s.pos ? '<p class="line-hint">' + esc(ZG.POSITION_HINTS[i]) + '</p>' : '') +
-          '</div>';
-      });
-      html += '</div>';
-    }
-
-    /* ⑦ 焦氏易林（出结果后自动读取，直接列出） */
+    /* ⑤ 焦氏易林 */
     html += '<div class="card"><p class="sec-title">焦氏易林参考</p>' +
       '<div class="yilin-box show" id="yilin-box"></div></div>';
 
-    /* 版本与白话来源说明 */
+    /* ⑥ 版本说明 */
     html += '<div class="card"><p class="sec-title">版本与白话说明</p>' +
       '<p class="note-text">经文文字依<b>通行本</b>（王弼注、孔颖达疏《周易正义》，即《十三经注疏》本），卦序亦用通行本卦序，彖、象取《易传》。' +
       '白话是本工具自撰的现代汉语串讲，义理脉络参照朱熹《周易本义》与程颐《伊川易传》的读法，<b>不是任何一家译本的照抄</b>；遇异文以通行本为准。' +
@@ -581,15 +346,44 @@
 
     $('#result-body').innerHTML = html;
 
-    /* 插入卦图 */
     $('#hex-primary').appendChild(buildHex(h.bits, data.moving, { mark: true }));
     if (ch && $('#hex-changed')) {
-      var changedMoving = data.bits.map(function (b, i) { return data.moving[i] ? 1 : 0; });
       $('#hex-changed').appendChild(buildHex(ch.bits, null, { small: true }));
     }
 
-    /* 易林直接读出来，不用点 */
     loadYilin();
+  }
+
+  /* 六十四卦详细白话 */
+  function readingOf(seq) {
+    var r = (window.ZG && ZG.readings && ZG.readings[seq]) || '';
+    return r || '这一卦的详细白话还没写到这里，先看下面的原文与易林参考。';
+  }
+
+  /* 卦文卡：把这次要读的原文按「整卦的话 / 翻的那一处」列出来，不重复、不解释 */
+  function renderTexts(data) {
+    var seen = {};
+    var out = '';
+    data.plan.refs.forEach(function (r) {
+      var key = r.from + '|' + r.kind + '|' + (r.idx == null ? '' : r.idx);
+      if (seen[key]) { return; }
+      seen[key] = 1;
+      var head = r.from === 'primary' ? '' : '变出来的卦 · ';
+      out += '<div class="txt-item">' +
+        '<p class="txt-head">' + head + refLabel(r, data) + '</p>' +
+        '<p class="txt-body">' + esc(refBody(r, data)) + '</p></div>';
+    });
+    return out;
+  }
+
+  /* 取用那一条的原文 */
+  function refBody(r, data) {
+    var hex = r.from === 'primary' ? data.primary : data.changed;
+    if (!hex) { return ''; }
+    if (r.kind === 'judgment') { return hex.judgment; }
+    if (r.kind === 'line') { return (hex.lines[r.idx] || [''])[0]; }
+    if (r.kind === 'yong') { return (hex.yong || [''])[0]; }
+    return '';
   }
 
   /* ---------------- 焦氏易林：出结果后自动读取本地 JSON 并直接列出 ---------------- */
@@ -665,7 +459,6 @@
   function buildSvg() {
     var data = state.result;
     var h = data.primary, ch = data.changed;
-    var ph = plainOf(h.seq);
     var W = 750, PAD = 56, INNER = W - PAD * 2;
     var parts = [];
     var y = 0;
@@ -683,10 +476,9 @@
     parts.push(text('铜钱卦 · 起卦结果', PAD, 24, '#a8823c', { y: y, spacing: 2 }));
     y += 44;
 
-    /* 卦名 */
     parts.push(text(h.fullName, PAD, 40, '#2c2a26', { y: y, weight: 600, spacing: 3 }));
     y += 30;
-    parts.push(text('第 ' + h.seq + ' 卦 · ' + h.notation + ' · ' + data.plan.tag, PAD, 20, '#6b655c', { y: y }));
+    parts.push(text('第 ' + h.seq + ' 卦 · ' + h.notation, PAD, 20, '#6b655c', { y: y }));
     y += 40;
 
     /* 卦图（右侧） */
@@ -706,102 +498,70 @@
           '" height="' + barH + '" rx="3" fill="' + (data.moving[i] ? '#b03a2e' : '#2c2a26') + '"/>');
       }
       if (data.moving[i]) {
-        parts.push('<circle cx="' + (W - PAD + 14) + '" cy="' + (yy + barH / 2) + '" r="5" fill="#b03a2e"/>');
+        parts.push(text(h.bits[i] === 1 ? '○' : '×', W - PAD - barW - 30, 22, '#b03a2e', { y: yy + 18, anchor: 'middle' }));
       }
     }
     var hexBlockH = 6 * (barH + gap);
 
-    /* 左侧文字：总纲 */
     var tx = PAD, tw = INNER - 240;
     var gistLines = wrapText(h.gist, 24, tw);
     gistLines.forEach(function (ln) {
       parts.push(text(ln, tx, 24, '#2c2a26', { y: hy + 22 }));
       hy += 38;
     });
-
-    if (data.movingIdx.length) {
-      hy += 4;
-      parts.push(text('翻的那几处：' + data.movingIdx.map(function (idx) {
-        return POS_LABEL[idx];
-      }).join('、'), tx, 20, '#b03a2e', { y: hy + 18 }));
+    if (ch) {
+      hy += 6;
+      parts.push(text('变出来的卦：' + ch.fullName + '（第 ' + ch.seq + ' 卦）', tx, 21, '#b03a2e', { y: hy + 18 }));
       hy += 34;
     }
 
     y = Math.max(hy, y + hexBlockH + 10) + 24;
 
-    /* 分隔线 */
     parts.push('<line x1="' + PAD + '" y1="' + y + '" x2="' + (W - PAD) + '" y2="' + y +
       '" stroke="#e3ddd0" stroke-width="1"/>');
     y += 42;
 
-    /* 之卦 */
-    if (ch) {
-      parts.push(text('变出的卦：' + ch.fullName + '（第 ' + ch.seq + ' 卦）', PAD, 24, '#2c2a26', { y: y }));
-      y += 42;
-    }
-
-    /* 这次怎么读：动爻 / 之卦 / 看哪一条 */
-    var iv = buildIntro(data);
-    parts.push(text('这次怎么读', PAD, 20, '#a8823c', { y: y, weight: 600 }));
+    /* 卦文 */
+    parts.push(text('卦文', PAD, 20, '#a8823c', { y: y, weight: 600 }));
     y += 30;
-    wrapText(iv.text, 19, INNER).forEach(function (ln) {
-      parts.push(text(ln, PAD, 19, '#4a463f', { y: y }));
-      y += 30;
-    });
-    y += 10;
-
-    /* 断卦取用 */
-    parts.push(text('断卦取用', PAD, 20, '#a8823c', { y: y, weight: 600 }));
-    y += 30;
-    wrapText(data.plan.text, 19, INNER).forEach(function (ln) {
-      parts.push(text(ln, PAD, 19, '#4a463f', { y: y }));
-      y += 30;
-    });
-    y += 8;
-
-    /* 取用爻辞（最多两条，避免过长） */
-    data.plan.refs.slice(0, 2).forEach(function (r) {
-      var from = r.from === 'primary' ? '这一卦' : '变出的卦';
-      parts.push(text(from + ' · ' + refLabel(r, data), PAD, 19, '#a8823c', { y: y }));
-      y += 28;
+    var seen = {};
+    data.plan.refs.forEach(function (r) {
+      var key = r.from + '|' + r.kind + '|' + (r.idx == null ? '' : r.idx);
+      if (seen[key]) { return; }
+      seen[key] = 1;
+      var label = r.from === 'primary' ? '' : '变出来的卦 · ';
+      label += refLabel(r, data);
+      parts.push(text(label, PAD, 18, '#a8823c', { y: y }));
+      y += 26;
       wrapText(refBody(r, data), 21, INNER).forEach(function (ln) {
         parts.push(text(ln, PAD, 21, '#2c2a26', { y: y }));
         y += 32;
       });
-      var rp = refPlain(r, data);
-      if (rp) {
-        y += 2;
-        wrapText('白话：' + rp, 20, INNER).forEach(function (ln) {
-          parts.push(text(ln, PAD, 18, '#6b6459', { y: y }));
-          y += 28;
-        });
-      }
-      y += 10;
+      y += 6;
     });
 
-    /* 本卦卦辞（取用里已经列过卦辞就不再重复） */
-    var shownJudgment = data.plan.refs.slice(0, 2).some(function (r) {
-      return r.from === 'primary' && r.kind === 'judgment';
-    });
-    if (!shownJudgment) {
-    y += 6;
-    parts.push(text('这一卦的话', PAD, 20, '#a8823c', { y: y, weight: 600 }));
-    y += 30;
-    wrapText(h.judgment, 21, INNER).forEach(function (ln) {
-      parts.push(text(ln, PAD, 21, '#2c2a26', { y: y }));
+    /* 解读 */
+    y += 8;
+    parts.push('<line x1="' + PAD + '" y1="' + y + '" x2="' + (W - PAD) + '" y2="' + y +
+      '" stroke="#e3ddd0" stroke-width="1"/>');
+    y += 40;
+    parts.push(text('卦文解读', PAD, 20, '#a8823c', { y: y, weight: 600 }));
+    y += 32;
+    wrapText(readingOf(h.seq), 20, INNER).forEach(function (ln) {
+      parts.push(text(ln, PAD, 20, '#3a3630', { y: y }));
       y += 32;
     });
-    if (ph && ph.j) {
-      y += 2;
-      wrapText('白话：' + ph.j, 20, INNER).forEach(function (ln) {
-        parts.push(text(ln, PAD, 18, '#6b6459', { y: y }));
-        y += 28;
-      });
-    }
+    if (ch) {
+      y += 8;
+      wrapText('事情往后走，会转到「' + ch.fullName + '」：' + readingOf(ch.seq), 19, INNER)
+        .forEach(function (ln) {
+          parts.push(text(ln, PAD, 19, '#4a463f', { y: y }));
+          y += 30;
+        });
     }
 
     /* 页脚 */
-    y += 30;
+    y += 34;
     parts.push('<line x1="' + PAD + '" y1="' + y + '" x2="' + (W - PAD) + '" y2="' + y +
       '" stroke="#e3ddd0" stroke-width="1"/>');
     y += 30;
@@ -942,53 +702,13 @@
         if (SCENES[i].key === state.scene) { $('#start-scene-hint').textContent = SCENES[i].hint; }
       }
     }
-    function paintAsk() {
-      var box = $('#ask-fields');
-      if (!box) { return; }
-      var list = ASK_FIELDS[state.scene] || ASK_FIELDS.none;
-      box.innerHTML = '';
-      list.forEach(function (f, i) {
-        var row = document.createElement('label');
-        row.className = 'ask-row';
-        var lb = document.createElement('span');
-        lb.className = 'ask-lb';
-        lb.textContent = f.label;
-        var input = document.createElement('input');
-        input.type = 'text';
-        input.className = 'ask-input';
-        input.setAttribute('data-k', f.k);
-        input.setAttribute('placeholder', '例：' + f.ex);
-        input.value = (state.ask && state.ask[f.k]) || '';
-        input.addEventListener('input', function () {
-          state.ask[f.k] = input.value;
-        });
-        row.appendChild(lb);
-        row.appendChild(input);
-        box.appendChild(row);
-      });
-    }
-
-    $('#btn-ask-template').addEventListener('click', function () {
-      var list = ASK_FIELDS[state.scene] || ASK_FIELDS.none;
-      $$('#ask-fields .ask-input').forEach(function (input, i) {
-        if (input.value.trim()) { return; }
-        var f = list[i];
-        if (f) { input.value = f.ex; state.ask[f.k] = f.ex; }
-      });
-      var first = $('#ask-fields .ask-input');
-      if (first) { first.focus(); }
-    });
-
     $$('#start-scenes .chip').forEach(function (btn) {
       btn.addEventListener('click', function () {
         state.scene = btn.getAttribute('data-scene');
-        state.ask = { a: '', b: '', c: '' };
         paintStartScenes();
-        paintAsk();
       });
     });
     paintStartScenes();
-    paintAsk();
 
     /* 首次使用须知：看没看过记在本地，之后直接进首页 */
     function markGuideSeen() {
