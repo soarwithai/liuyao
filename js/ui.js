@@ -425,14 +425,14 @@
     if (n === 1) {
       var i = data.movingIdx[0];
       return [
-        '力气放在' + POS_LABEL[i] + '这一步：' + POS_STAGE[i] + '，就在这儿使劲。',
+        '把力气放在' + POS_LABEL[i] + '摇出来的那一位（' + POS_WHERE[i] + '）：' + POS_STAGE[i] + '，就在这儿使劲。',
         '跳过去谈后面的事，或者指望它自己会变。'
       ];
     }
     if (n === 2) {
       var lo = data.movingIdx[0], hi = data.movingIdx[1];
       return [
-        '先看' + POS_LABEL[lo] + '（起因与条件），再看' + POS_LABEL[hi] + '（结果与去处），把两步之间的衔接理顺。',
+        '先看' + POS_LABEL[lo] + '摇出来的那一位（' + POS_WHERE[lo] + '，起因与条件），再看' + POS_LABEL[hi] + '摇出来的那一位（' + POS_WHERE[hi] + '，结果与去处），把两处的衔接理顺。',
         '只盯一处，忽略另一处的条件。'
       ];
     }
