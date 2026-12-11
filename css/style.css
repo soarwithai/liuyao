@@ -878,3 +878,13 @@ details.fold p { margin: 10px 0 0; font-size: 14px; line-height: 1.9; color: #3d
   background: rgba(168, 130, 60, .07); border-radius: 4px;
   font-size: 14px; line-height: 1.9; color: var(--ink-soft);
 }
+
+/* 尚秉和注（折叠） */
+.yl-note { margin: 12px 0 0; }
+.yl-note-det { border-top: 1px dashed #e3ddd0; padding-top: 10px; }
+.yl-note-det summary { cursor: pointer; font-size: 13px; color: var(--gold); list-style: none; }
+.yl-note-det summary::-webkit-details-marker { display: none; }
+.yl-note-det summary::before { content: '▸ '; }
+.yl-note-det[open] summary::before { content: '▾ '; }
+.yl-note-text { margin: 8px 0 0; font-size: 13.5px; line-height: 1.95; color: #5d574d; }
+.yl-note-empty { margin: 8px 0 0; font-size: 12.5px; color: #a49c8e; }

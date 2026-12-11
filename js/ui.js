@@ -339,7 +339,7 @@
     html += '<div class="card"><p class="sec-title">版本与白话说明</p>' +
       '<p class="note-text">经文文字依<b>通行本</b>（王弼注、孔颖达疏《周易正义》，即《十三经注疏》本），卦序亦用通行本卦序，彖、象取《易传》。' +
       '白话是本工具自撰的现代汉语串讲，义理脉络参照朱熹《周易本义》与程颐《伊川易传》的读法，<b>不是任何一家译本的照抄</b>；遇异文以通行本为准。' +
-      '焦氏易林文字依校定本，4096 条全部收录，与道藏本、尚秉和注本互校。</p></div>';
+      '焦氏易林文字依校定本，4096 条全部收录，与道藏本、尚秉和注本互校。尚注 4006 条随包附在易林条目下，取自常秉义点校本扫描转录，未经逐字校对，个别字或有识别之误。</p></div>';
 
     $('#result-body').innerHTML = html;
 
@@ -419,9 +419,41 @@
         (text
           ? '<p class="yl-text">' + esc(text) + '</p>' +
             (showPt ? '<p class="yl-plain">白话大意：' + esc(pt) + '</p>' : '') +
-            '<p class="yl-src">林辞以《焦氏易林》校定文本为主，与尚秉和《焦氏易林注》点校本、道藏本、《图解焦氏易林》互校；白话出《图解焦氏易林》提要，机器整理，仅供理解。易林与《周易》是两个系统，只作旁证，不参与主断。</p>'
-          : '<p class="yl-empty">这一条林辞底本缺失，暂未收录。可在 <code>data/yilin.json</code> 里按「' +
-            esc(key) + '」为键补上原文，刷新后即可显示。</p>');
+            '<div class="yl-note" id="yl-note"></div>' +
+            '<p class="yl-src">林辞以《焦氏易林》校定文本为主，与尚秉和《焦氏易林注》点校本、道藏本、《图解焦氏易林》互校；白话出《图解焦氏易林》提要，机器整理，仅供理解。下面的尚注取自常秉义点校《焦氏易林注》扫描本，逐条转录、未经人工校字，个别字形可能有识别之误，读时以文义为准。易林与《周易》是两个系统，只作旁证，不参与主断。</p>'
+          : '<p class="yl-empty">这一条林辞底本缺失，暂未收录，暂以尚秉和注所据文本相参。</p>');
+      loadNote(seqA, seqB);
+    }
+
+    /* 尚秉和《焦氏易林注》：按本卦懒加载，默认折叠 */
+    function loadNote(seqA, seqB) {
+      var host = $('#yl-note');
+      if (!host || typeof fetch !== 'function') { return; }
+      state.noteState = state.noteState || {};
+      var cache = state.noteState;
+      function paintNote(map) {
+        var t = map ? (map[seqB] || '') : '';
+        if (!t) {
+          host.innerHTML = '<p class="yl-note-empty">这一条暂无尚注转录。</p>';
+          return;
+        }
+        host.innerHTML = '<details class="yl-note-det"><summary>尚秉和《焦氏易林注》（扫描本转录）</summary>' +
+          '<p class="yl-note-text">' + esc(t) + '</p></details>';
+      }
+      if (cache[seqA]) { paintNote(cache[seqA]); return; }
+      host.innerHTML = '<p class="yl-note-empty">正在读取尚注……</p>';
+      fetch('data/yilin-notes/' + seqA + '.json', { cache: 'force-cache' })
+        .then(function (res) {
+          if (!res.ok) { throw new Error('HTTP ' + res.status); }
+          return res.json();
+        })
+        .then(function (json) {
+          cache[seqA] = json || {};
+          paintNote(cache[seqA]);
+        })
+        .catch(function () {
+          host.innerHTML = '<p class="yl-note-empty">尚注未随包提供，或本地读取失败。</p>';
+        });
     }
 
     if (state.yilinState === 'done' && state.yilin) {
