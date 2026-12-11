@@ -253,7 +253,13 @@ main { max-width: 560px; margin: 0 auto; padding: 4px 16px calc(84px + env(safe-
   gap: 16px;
   align-items: flex-start;
 }
-.result-head .hex-col { flex: 0 0 auto; text-align: center; }
+.result-head .hex-col {
+  flex: 0 0 auto;
+  text-align: center;
+  padding: 0 18px;            /* 给动爻的 ○ × 标记留出位置 */
+}
+.result-head .head-body { flex: 1 1 auto; min-width: 0; }
+.badges { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 10px; }
 .hex-name {
   margin: 12px 0 0;
   font-size: 15px;
@@ -284,7 +290,8 @@ main { max-width: 560px; margin: 0 auto; padding: 4px 16px calc(84px + env(safe-
 }
 .changed-info { flex: 1; min-width: 0; }
 .changed-row #hex-changed { flex: 0 0 auto; }
-.changed-row .t { font-size: 11px; line-height: 1.5; color: var(--ink-soft); white-space: nowrap; }
+.changed-row .hexagram.small { width: 68px; gap: 4px; }
+.changed-row .t { font-size: 11px; line-height: 1.5; color: var(--ink-soft); }
 .changed-row .n { font-size: 14px; font-weight: 600; }
 
 .sec-title {
@@ -625,7 +632,7 @@ details.fold p { margin: 10px 0 0; font-size: 14px; line-height: 1.9; color: #3d
   .result-head { gap: 10px; }
   .changed-row { gap: 8px; }
   .changed-row .t { font-size: 10px; }
-  .changed-row .n { font-size: 13px; white-space: nowrap; }
+  .changed-row .n { font-size: 13px; }
   .changed-info { flex: 1 1 58%; }
   .gist { font-size: 14.5px; }
 }
@@ -726,4 +733,67 @@ details.fold p { margin: 10px 0 0; font-size: 14px; line-height: 1.9; color: #3d
   font-size: 13px;
   line-height: 1.85;
   color: #6b6355;
+}
+
+/* ---------- 结果页：首页免责 + 总体解读 ---------- */
+.notice-card {
+  border: 1px solid #e6d3b3;
+  background: #fdf6ea;
+}
+.notice-title {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .06em;
+  color: #a4732c;
+}
+.notice-text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.85;
+  color: #7a6a54;
+}
+.notice-text b { color: #8a5a2b; }
+
+.plain-card .sec-title { margin-bottom: 10px; }
+.plain-lead {
+  margin: 0 0 8px;
+  font-size: 15px;
+  line-height: 1.85;
+  font-weight: 600;
+  color: #33302a;
+}
+.plain-body,
+.plain-move {
+  margin: 0 0 10px;
+  font-size: 14px;
+  line-height: 1.95;
+  color: #4c463c;
+}
+.plain-move { color: #6b5c46; }
+.scene-block {
+  margin: 14px 0 10px;
+  padding: 12px 14px;
+  background: #faf7f0;
+  border-left: 3px solid #c9a25c;
+  border-radius: 6px;
+}
+.scene-label {
+  margin: 0 0 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  color: #a4732c;
+}
+.scene-block .scene-text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.95;
+  color: #4c463c;
+}
+.plain-foot {
+  margin: 12px 0 0;
+  font-size: 12px;
+  line-height: 1.7;
+  color: #a2988a;
 }

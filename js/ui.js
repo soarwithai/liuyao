@@ -308,38 +308,57 @@
 
     var html = '';
 
-    /* 〇 起卦导读：六个数 → 动爻 / 之卦 / 看哪一条 */
+    /* 〇 免责声明：放页首，先让人看见 */
+    html += '<div class="card notice-card"><p class="notice-title">请先读这一句</p>' +
+      '<p class="notice-text">本工具为传统易学文化学习参考，只是古人的象喻思路，<b>不构成人生、投资、医疗决策依据</b>；有实事要定，请依常识、专业意见与实际条件判断。</p></div>';
+
+    /* ① 总体解读：先给看得懂的白话，再给所问这一类 */
+    var ph = plainOf(h.seq);
+    var chPlain = ch ? plainOf(ch.seq) : null;
+    html += '<div class="card plain-card"><p class="sec-title">总体解读' +
+      (state.scene !== 'none' ? ' · ' + esc(sceneLabel(state.scene)) : '') + '</p>' +
+      '<p class="plain-lead">' + esc(h.fullName) + '：' + esc(h.gist) + '</p>' +
+      (ph && ph.j ? '<p class="plain-body">白话：' + esc(ph.j) + '</p>' : '');
+    if (ch) {
+      html += '<p class="plain-move">这一卦有变：走向「' + esc(ch.fullName) + '」——' + esc(ch.gist) + '。' +
+        '前半看本卦的处境，后半看之卦的出路，中间的转折就是那些动爻。' +
+        (chPlain && chPlain.j ? '之卦的意思，说白了是：' + esc(chPlain.j) : '') + '</p>';
+    }
+    html += '<div class="scene-block"><p class="scene-label">就你问的「' + esc(sceneLabel(state.scene)) + '」</p>' +
+      '<p class="scene-text">' + esc(sceneText(h, state.scene)) + '</p></div>';
+    html += '<p class="plain-foot">下面几块是卦的原文与取用规矩，想深究再看。</p></div>';
+
+    /* ② 卦图与卦名 */
+    html += '<div class="card result-head">' +
+      '<div class="hex-col"><div id="hex-primary"></div></div>' +
+      '<div class="head-body">' +
+      '<p class="hex-name">' + esc(h.fullName) + '</p>' +
+      '<p class="hex-sub">第 ' + h.seq + ' 卦 · ' + esc(h.notation) + '</p>' +
+      '<div class="badges"><span class="badge">' + esc(data.plan.tag) + '</span>' +
+      (multi ? '<span class="badge gold">' + data.movingIdx.map(function (i) {
+        return eng.lineName(i, h.bits[i] === 1);
+      }).join('、') + ' 动</span>' : '') + '</div>' +
+      (ch ? '<div class="changed-row"><div class="changed-info">' +
+        '<div class="t">之卦</div>' +
+        '<div class="n">' + esc(ch.fullName) + '</div>' +
+        '<div class="t">第 ' + ch.seq + ' 卦</div>' +
+        '<div class="t">' + esc(ch.notation) + '</div></div>' +
+        '<div id="hex-changed"></div></div>' : '') +
+      '</div></div>';
+
+    /* ③ 这次怎么读：六个数 → 动爻 / 之卦 / 看哪一条 */
     var intro = buildIntro(data);
     html += '<div class="card intro-card"><p class="sec-title">这次怎么读</p>' +
       '<p class="intro-list">' + esc(intro.list) + '</p>' +
       '<p class="intro-text">' + esc(intro.text) + '</p>' +
       '<p class="intro-tip">' + esc(intro.tip) + '</p></div>';
 
-    /* ① 头部摘要 */
-    html += '<div class="card result-head">' +
-      '<div class="hex-col"><div id="hex-primary"></div>' +
-      '<p class="hex-name">' + esc(h.fullName) + '</p>' +
-      '<p class="hex-sub">第 ' + h.seq + ' 卦 · ' + esc(h.notation) + '</p></div>' +
-      '<div class="head-body">' +
-      '<span class="badge">' + esc(data.plan.tag) + '</span>' +
-      (multi ? '<span class="badge gold">' + data.movingIdx.map(function (i) {
-        return eng.lineName(i, h.bits[i] === 1);
-      }).join('、') + ' 动</span>' : '') +
-      '<p class="gist">' + esc(h.gist) + '</p>' +
-      (ch ? '<div class="changed-row"><div class="changed-info">' +
-        '<div class="t">之卦</div>' +
-        '<div class="n">' + esc(ch.fullName) + '</div>' +
-        '<div class="t">第 ' + ch.seq + ' 卦 · ' + esc(ch.notation) + '</div></div>' +
-        '<div id="hex-changed"></div></div>' : '') +
-      '</div></div>';
-
-    /* 断卦取用 */
+    /* ④ 断卦取用 */
     html += '<div class="card"><p class="sec-title">断卦取用 ' + qmark('动爻') + '</p>' +
       '<p class="rule-text">' + esc(data.plan.text) + '</p>' +
       renderRefs(data) + '</div>';
 
-    /* ② 原文 */
-    var ph = plainOf(h.seq);
+    /* ⑤ 原文 */
     html += '<div class="card"><p class="sec-title">本卦原文</p>' +
       '<p class="judgment-text">' + esc(h.judgment) + '</p>' +
       (ph && ph.j ? '<p class="plain-text">白话：' + esc(ph.j) + '</p>' : '');
@@ -351,7 +370,7 @@
     }
     html += '</div>';
 
-    /* ③ 动爻 */
+    /* ⑥ 动爻 */
     if (multi) {
       html += '<div class="card"><p class="sec-title">动爻 · 自初爻至上爻</p>';
       data.movingIdx.forEach(function (i) {
@@ -370,12 +389,7 @@
       html += '</div>';
     }
 
-    /* ④ 本次所问 */
-    html += '<div class="card"><p class="sec-title">本次所问：' + esc(sceneLabel(state.scene)) + '</p>' +
-      '<p class="scene-text" id="scene-text">' + esc(sceneText(h, state.scene)) + '</p>' +
-      '<p class="scene-src">只显示起卦前选定的这一类，其它类别不再列出；想换类别可在结果图下方「重新起卦」回到首页重选。</p></div>';
-
-    /* ⑤ 焦氏易林（按需加载） */
+    /* ⑦ 焦氏易林（按需加载） */
     html += '<div class="card"><p class="sec-title">附加参考</p>' +
       '<button class="btn ghost yilin-btn" id="btn-yilin" type="button">查看焦氏易林参考</button>' +
       '<div class="yilin-box" id="yilin-box"></div></div>';
