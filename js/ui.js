@@ -326,6 +326,7 @@
     /* ④ 卦文解读：详细白话，通用、留余地 */
     html += '<div class="card read-card"><p class="sec-title">卦文解读</p>' +
       '<p class="read-body">' + esc(readingOf(h.seq)) + '</p>' +
+      '<p class="read-body read-mid">' + esc(transitionOf(h.seq, data.movingIdx.length)) + '</p>' +
       (ch ? '<p class="read-body"><span class="read-lead">事情往后走，会转到「' + esc(ch.fullName) + '」这一卦：</span>' +
         esc(readingOf(ch.seq)) + '</p>' : '') +
       '</div>';
@@ -354,6 +355,20 @@
   function readingOf(seq) {
     var r = (window.ZG && ZG.readings && ZG.readings[seq]) || '';
     return r || '这一卦的详细白话还没写到这里，先看下面的原文与易林参考。';
+  }
+
+  /* 翻了几处的过渡段 */
+  function transitionOf(seq, n) {
+    var t = (window.ZG && ZG.transitions && ZG.transitions[seq]) || null;
+    if (t && t[n]) { return t[n]; }
+    var tips = ['六次都没翻，这一卦是静的，短期内不必急着推。',
+      '只翻了一处，变化集中在这一点上。',
+      '翻了两处，两头互相牵扯，要一起看。',
+      '翻了三处，已经不是小调整，格局在换。',
+      '翻了大半，原来的架子撑不住了。',
+      '只剩一处没翻，几乎整个局面都在动。',
+      '六处全翻，正反整个颠倒，已不是原来的事。'];
+    return tips[n] || '';
   }
 
   /* 卦文卡：把这次要读的原文按「整卦的话 / 翻的那一处」列出来，不重复、不解释 */
@@ -547,6 +562,12 @@
       parts.push(text(ln, PAD, 20, '#3a3630', { y: y }));
       y += 32;
     });
+    y += 6;
+    wrapText(transitionOf(h.seq, data.movingIdx.length), 19, INNER, 'mid')
+      .forEach(function (ln) {
+        parts.push(text(ln, PAD, 19, '#6b655c', { y: y }));
+        y += 30;
+      });
     if (ch) {
       y += 8;
       wrapText('事情往后走，会转到「' + ch.fullName + '」：' + readingOf(ch.seq), 19, INNER)

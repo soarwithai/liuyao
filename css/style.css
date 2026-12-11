@@ -872,6 +872,7 @@ details.fold p { margin: 10px 0 0; font-size: 14px; line-height: 1.9; color: #3d
 .read-card .read-body { margin: 0 0 14px; font-size: 15px; line-height: 2; color: var(--ink); }
 .read-card .read-body:last-child { margin-bottom: 0; }
 .read-card .read-lead { color: var(--gold); }
+.read-card .read-mid { color: var(--ink-2, #6b655c); font-size: 14.5px; }
 .read-card .read-scene {
   margin: 0; padding: 10px 12px; border-left: 2px solid var(--gold);
   background: rgba(168, 130, 60, .07); border-radius: 4px;
