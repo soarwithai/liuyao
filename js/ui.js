@@ -102,7 +102,6 @@
   var state = {
     values: [],                       // 已记录的六个数，自下而上
     coins: ['bei', 'bei', 'bei'],     // 当前这一次三枚的结果，背=阳面
-    scene: 'career',
     ask: { a: '', b: '', c: '' },
     result: null,
     yilin: null,
@@ -329,9 +328,6 @@
       '<p class="read-body">' + esc(readingOf(h.seq)) + '</p>' +
       (ch ? '<p class="read-body"><span class="read-lead">事情往后走，会转到「' + esc(ch.fullName) + '」这一卦：</span>' +
         esc(readingOf(ch.seq)) + '</p>' : '') +
-      (state.scene !== 'none'
-        ? '<p class="read-scene">落到你问的「' + esc(sceneLabel(state.scene)) + '」上：' + esc(sceneText(h, state.scene)) + '</p>'
-        : '') +
       '</div>';
 
     /* ⑤ 焦氏易林 */
@@ -692,23 +688,6 @@
       state.coins = ['bei', 'bei', 'bei'];
       renderCoins();
     });
-
-    /* 首页：类别选择 + 进入摇卦 / 手动录入 */
-    function paintStartScenes() {
-      $$('#start-scenes .chip').forEach(function (b) {
-        b.classList.toggle('on', b.getAttribute('data-scene') === state.scene);
-      });
-      for (var i = 0; i < SCENES.length; i++) {
-        if (SCENES[i].key === state.scene) { $('#start-scene-hint').textContent = SCENES[i].hint; }
-      }
-    }
-    $$('#start-scenes .chip').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        state.scene = btn.getAttribute('data-scene');
-        paintStartScenes();
-      });
-    });
-    paintStartScenes();
 
     /* 首次使用须知：看没看过记在本地，之后直接进首页 */
     function markGuideSeen() {

@@ -26,8 +26,8 @@
       <p class="sec-title">第一次用，先花两分钟看看</p>
       <ol class="howto-list">
         <li><b>找三枚一样的硬币。</b>面值相同就行，一元、五角都可以。约定：有字的一面叫「字」，另一面叫「背」。</li>
-        <li><b>先选类别。</b>在首页选这次问的是哪一类：事业、财运、感情、家宅、健康、考试名次、出行办事、求物挑选（抽签、选座、买东西）、抉择；只想看这一卦本身的卦意，就选「不分场景」。类别只影响最后一句「落到你问的这件事上」，前面的卦文与解读照卦本身讲。</li>
-        <li><b>合十静心，把问题默念三遍。</b>三枚硬币扣在掌心，双手合十摇动，心里默念要问的事。<b>一事一卦、一问一卦</b>，问得具体一点，比如「这份工作要不要接」；别问「我今年运气如何」这种没法验证的。</li>
+        <li><b>把问题问成一句话。</b>只能问一件具体的事：「这份工作要不要接」「这次抽签的位子好不好」「这笔钱该不该投」。别问「我今年运气如何」这种没有落点的，也别一次塞进两件事——问得越具体，读起来越有方向。</li>
+        <li><b>合十静心，把这句话默念三遍。</b>三枚硬币扣在掌心，双手合十摇动，心里默念要问的事。<b>一事一卦、一问一卦</b>，问得具体一点，比如「这份工作要不要接」；别问「我今年运气如何」这种没法验证的。</li>
         <li><b>掷六次，一次记一遍。</b>每次把三枚掷在桌上，照实点亮「字 / 背」，再点「记下这一次」。第一次是最下面一位，依次往上叠，共六次。</li>
         <li><b>六次摇完，结果自动出来。</b>结果页从上到下是：免责提示、卦图、卦文、卦文解读、焦氏易林参考、版本说明。看解读就够了，想深究再去读卦文原文。卦只谈局面和分寸，不给分数，也不替你决定。</li>
       </ol>
@@ -44,7 +44,7 @@
         <dd>只列这次要读的原文，不讲怎么推出来的。「整卦的话」是这一卦的卦辞；若只有一处翻，就直接列那一处的爻辞（标着初九、六二这类名目，是经文自己的叫法）；三处及以上翻的，会连变出来的卦的卦辞一起列。这里只有原文，不掺解释。</dd>
 
         <dt>卦文解读</dt>
-        <dd>本工具写的现代汉语解说：先说这一卦是什么局面、该怎么处，有变卦的会接着说往后会转到哪一卦、那一卦又是什么光景；最后一句落到你起卦前选的那一类事上。它讲的是格局与分寸，具体怎么做仍要你照自己的情况定。</dd>
+        <dd>本工具写的现代汉语解说，一段本卦、一段变卦：先说这一卦是什么局面、力量的两面在哪、宜什么、忌什么，有变卦的再讲往后会转到哪一卦、那一卦又是什么光景。它讲的是通用的格局与分寸，不会替你套某件事；把你自己的事往这几句话上对一对，能对上的就是你该注意的地方。</dd>
 
         <dt>焦氏易林参考</dt>
         <dd>汉代焦延寿的《焦氏易林》，是另一套占书，给每一对「本卦 + 变卦」都配了四句韵语。这里直接列出你这一对的那一条，可当旁证读；它与《周易》不是一个系统，两家说法不一致是常事，主判断仍以周易经文为准。</dd>
@@ -60,24 +60,12 @@
     <p class="switch-line"><button class="link-btn" id="btn-guide-skip" type="button">跳过，直接开始（以后在首页底部还能再看）</button></p>
   </section>
 
-  <!-- ============ 一、选类别，进入摇卦 ============ -->
+  <!-- ============ 一、进入摇卦 ============ -->
   <section class="screen" id="screen-start">
     <div class="card">
-      <p class="sec-title">这次想问哪一类？</p>
-      <div class="chips" id="start-scenes">
-        <button class="chip on" type="button" data-scene="career">事业</button>
-        <button class="chip" type="button" data-scene="wealth">财运</button>
-        <button class="chip" type="button" data-scene="love">感情</button>
-        <button class="chip" type="button" data-scene="home">家宅</button>
-        <button class="chip" type="button" data-scene="health">健康</button>
-        <button class="chip" type="button" data-scene="exam">考试名次</button>
-        <button class="chip" type="button" data-scene="travel">出行办事</button>
-        <button class="chip" type="button" data-scene="thing">求物挑选</button>
-        <button class="chip" type="button" data-scene="choice">抉择</button>
-        <button class="chip" type="button" data-scene="none">不分场景</button>
-      </div>
-      <p class="scene-hint" id="start-scene-hint"></p>
-      <p class="ask-tip">把问题问成一句能判断的话：<b>能不能成、什么时候、值不值</b>。「我今年运气如何」这种问不出答案。</p>
+      <p class="sec-title">起卦前，先把问题问清楚</p>
+      <p class="ask-tip">把问题问成一句能判断的话：<b>能不能成、什么时候、值不值</b>。一次只问一件事，问得具体一点，比如「这份工作要不要接」；「我今年运气如何」这种问不出答案。</p>
+      <p class="ask-tip">心里默念三遍，再开始摇。工具只讲这一卦的局面和分寸，不替你决定。</p>
     </div>
 
     <div class="cast-actions">
@@ -120,7 +108,7 @@
       <p class="muted" id="cast-progress" style="margin-top:12px">已记 0 / 6 爻</p>
     </div>
 
-    <p class="switch-line"><button class="link-btn" id="btn-to-start" type="button">← 回上一步（改类别）</button></p>
+    <p class="switch-line"><button class="link-btn" id="btn-to-start" type="button">← 回上一步</button></p>
   </section>
 
   <!-- ============ 二、手动录入 ============ -->
