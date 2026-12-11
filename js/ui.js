@@ -96,6 +96,7 @@
   };
 
   var LS_KEY = 'tongqian_gua_settings_v1';
+  var GUIDE_KEY = 'tongqian_gua_guide_seen_v1';
 
   function loadSettings() {
     try {
@@ -760,6 +761,18 @@
       });
     });
     paintStartScenes();
+
+    /* 首次使用须知：看没看过记在本地，之后直接进首页 */
+    function markGuideSeen() {
+      try { localStorage.setItem(GUIDE_KEY, '1'); } catch (e) {}
+    }
+    $('#btn-guide-done').addEventListener('click', function () { markGuideSeen(); switchScreen('start'); });
+    $('#btn-guide-skip').addEventListener('click', function () { markGuideSeen(); switchScreen('start'); });
+    $('#btn-open-guide').addEventListener('click', function () { switchScreen('guide'); });
+
+    var guideSeen = false;
+    try { guideSeen = localStorage.getItem(GUIDE_KEY) === '1'; } catch (e) {}
+    switchScreen(guideSeen ? 'start' : 'guide');
 
     $('#btn-start-cast').addEventListener('click', function () { switchScreen('cast'); });
     $('#btn-start-manual').addEventListener('click', function () { switchScreen('manual'); });
