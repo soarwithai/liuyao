@@ -68,13 +68,13 @@
     };
   }
   var SCENES = [
-    { key: 'none', label: '不分场景', hint: '只想通读这一卦的卦意，不落到具体事上。解读以卦辞与大象为主。' },
     { key: 'career', label: '事业', hint: '可以问：这份工作要不要接、这次竞聘有无机会、要不要换行业、合作能不能成。' },
     { key: 'wealth', label: '财运', hint: '可以问：这笔投资能不能做、这笔钱何时能回、今年进项如何。别问「我什么时候发财」这类没法验证的问题。' },
     { key: 'love', label: '感情', hint: '可以问：和这个人合不合适、这段关系还能不能走下去、要不要主动。' },
     { key: 'home', label: '家宅', hint: '可以问：搬家换房好不好、家里这段时间是否安顺、装修动工择时。' },
     { key: 'health', label: '健康', hint: '可以问：这段时间身体该注意什么、这个症状要不要去查。注意：卦象不能替代就医。' },
-    { key: 'choice', label: '抉择', hint: '可以问：A 和 B 选哪个、走还是留、现在动还是再等。心里要有明确的两个选项。' }
+    { key: 'choice', label: '抉择', hint: '可以问：A 和 B 选哪个、走还是留、现在动还是再等。心里要有明确的两个选项。' },
+    { key: 'none', label: '不分场景', hint: '只想通读这一卦的卦意，不落到具体事上。解读以卦辞与大象为主。' }
   ];
 
   function sceneLabel(key) {
@@ -88,7 +88,7 @@
   var state = {
     values: [],                       // 已记录的六个数，自下而上
     coins: ['bei', 'bei', 'bei'],     // 当前这一次三枚的结果，背=阳面
-    scene: 'none',
+    scene: 'career',
     result: null,
     yilin: null,
     yilinState: 'idle',               // idle | loading | done | fail
@@ -244,7 +244,7 @@
   /* ---------------- 结果页 ---------------- */
   function showResult(values) {
     state.result = eng.analyze(values);
-    state.yilinState = 'idle';
+    if (!state.yilin) { state.yilinState = 'idle'; }
     renderResult();
     switchScreen('result');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -389,16 +389,15 @@
       html += '</div>';
     }
 
-    /* ⑦ 焦氏易林（按需加载） */
-    html += '<div class="card"><p class="sec-title">附加参考</p>' +
-      '<button class="btn ghost yilin-btn" id="btn-yilin" type="button">查看焦氏易林参考</button>' +
-      '<div class="yilin-box" id="yilin-box"></div></div>';
+    /* ⑦ 焦氏易林（出结果后自动读取，直接列出） */
+    html += '<div class="card"><p class="sec-title">焦氏易林参考</p>' +
+      '<div class="yilin-box show" id="yilin-box"></div></div>';
 
     /* 版本与白话来源说明 */
     html += '<div class="card"><p class="sec-title">版本与白话说明</p>' +
       '<p class="note-text">经文文字依<b>通行本</b>（王弼注、孔颖达疏《周易正义》，即《十三经注疏》本），卦序亦用通行本卦序，彖、象取《易传》。' +
       '白话是本工具自撰的现代汉语串讲，义理脉络参照朱熹《周易本义》与程颐《伊川易传》的读法，<b>不是任何一家译本的照抄</b>；遇异文以通行本为准。' +
-      '焦氏易林文字依道藏本《易林》，只收录已校过的条目。</p></div>';
+      '焦氏易林文字依校定本，4096 条全部收录，与道藏本、尚秉和注本互校。</p></div>';
 
     $('#result-body').innerHTML = html;
 
@@ -409,21 +408,16 @@
       $('#hex-changed').appendChild(buildHex(ch.bits, null, { small: true }));
     }
 
-    /* 事件绑定 */
-    var yBtn = $('#btn-yilin');
-    if (yBtn) { yBtn.addEventListener('click', toggleYilin); }
+    /* 易林直接读出来，不用点 */
+    loadYilin();
   }
 
-  /* ---------------- 焦氏易林：点击后才读取本地 JSON ---------------- */
-  function toggleYilin() {
+  /* ---------------- 焦氏易林：出结果后自动读取本地 JSON 并直接列出 ---------------- */
+  function loadYilin() {
     var box = $('#yilin-box');
+    if (!box) { return; }
     var data = state.result;
-
-    if (box.classList.contains('show') && state.yilinState === 'done') {
-      box.classList.remove('show');
-      return;
-    }
-    box.classList.add('show');
+    if (!data || !data.primary) { return; }
 
     if (state.yilinState === 'loading') { return; }
 
@@ -440,13 +434,13 @@
         (text
           ? '<p class="yl-text">' + esc(text) + '</p>' +
             (showPt ? '<p class="yl-plain">白话大意：' + esc(pt) + '</p>' : '') +
-            '<p class="yl-src">林辞以《焦氏易林》校定文本为主，与尚秉和《焦氏易林注》点校本、道藏本、《图解焦氏易林》互校；白话出《图解焦氏易林》提要，机器整理，仅供理解。易林为附加参考，不参与主断。</p>'
-          : '<p class="yl-empty">这一条林辞尚未收录。可在 <code>data/yilin.json</code> 里按「' +
+            '<p class="yl-src">林辞以《焦氏易林》校定文本为主，与尚秉和《焦氏易林注》点校本、道藏本、《图解焦氏易林》互校；白话出《图解焦氏易林》提要，机器整理，仅供理解。易林与《周易》是两个系统，只作旁证，不参与主断。</p>'
+          : '<p class="yl-empty">这一条林辞底本缺失，暂未收录。可在 <code>data/yilin.json</code> 里按「' +
             esc(key) + '」为键补上原文，刷新后即可显示。</p>');
     }
 
-    if (state.yilinState === 'done') {
-      paint(state.yilin ? state.yilin[key] : '');
+    if (state.yilinState === 'done' && state.yilin) {
+      paint(state.yilin[key] || '');
       return;
     }
 
@@ -468,7 +462,7 @@
         box.innerHTML = '<div class="yl-head">焦氏易林</div>' +
           '<p class="yl-empty">本地林辞读取失败。若你是直接双击打开的 index.html，浏览器会限制读取本地 JSON；' +
           '请用本地服务器预览（如 <code>python3 -m http.server</code>）或部署到 GitHub Pages 后再试。' +
-          '易林为附加参考，不影响上面的周易经文解读。</p>';
+          '周易经文与白话不受影响。</p>';
       });
   }
 
