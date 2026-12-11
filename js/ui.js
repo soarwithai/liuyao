@@ -20,6 +20,7 @@
 
   var POS_LABEL = ['初爻', '二爻', '三爻', '四爻', '五爻', '上爻'];
   var CN_NUM = ['零', '一', '两', '三', '四', '五', '六'];
+  var ORD = ['一', '二', '三', '四', '五', '六'];
 
   /* 取白话串讲：ZG.plain[卦序] = { j: 卦辞白话, l: [六爻白话] } */
   function plainOf(seq) {
@@ -40,33 +41,43 @@
     '六爻全动，乾、坤两卦看「用九」「用六」，其余各卦看之卦卦辞'
   ];
 
+  var FACE_WORDS = { 9: '三背', 8: '两背一字', 7: '一背两字', 6: '三字' };
+
+  /* 总纲优先用口语版，缺了就退回经文数据里的那句 */
+  function gistOf(h) {
+    var g = (window.ZG && ZG.gists) ? ZG.gists[h.seq] : '';
+    return g || h.gist;
+  }
+
   function buildIntro(data) {
     var h = data.primary, ch = data.changed, n = data.movingIdx.length;
 
-    var list = data.values.map(function (v, i) {
-      var meta = eng.VALUE_META[v];
-      return eng.lineName(i, v === 7 || v === 9) + ' ' + v + '（' + meta.name + (meta.moving ? '·动' : '') + '）';
-    }).join('、');
+    var rows = data.values.map(function (v, i) {
+      var notes = eng.VALUE_META[v];
+      return '第' + ORD[i] + '次（' + POS_LABEL[i] + '）' + FACE_WORDS[v] + ' → ' +
+        notes.name + ' ' + v + (notes.moving ? '（会变）' : '（不变）');
+    }).join('；');
 
-    var s = '';
+    var s = '这就是「' + h.fullName + '」。';
 
     if (n === 0) {
-      s += '这一卦六爻全是静爻，没有动爻，所以只有本卦「' + h.fullName + '」，不会变出之卦。';
+      s += '六爻都不动，没有变卦，只看这一卦。';
     } else {
       var names = data.movingIdx.map(function (i) {
-        return eng.lineName(i, h.bits[i] === 1);
+        return POS_LABEL[i];
       }).join('、');
-      s += '其中 ' + names + ' 是动爻，共' + CN_NUM[n] + '爻动；动爻由阳变阴、由阴变阳，变出来的新卦就是之卦「' + ch.fullName + '」。';
+      s += '会动的是' + names + '，' + CN_NUM[n] + '处要变，变完落成「' + ch.fullName + '」——前半是眼下的处境，后半是往哪走。';
     }
 
-    s += '按朱熹《易学启蒙》所记的通行占法，' + RULE_ONELINE[n] + '。';
+    s += '按朱熹《易学启蒙》记的通行占法，' + RULE_ONELINE[n] + '。';
 
     return {
-      list: '六次所得（自下而上）：' + list,
+      list: '你六次摇出来的顺序，从下往上：' + rows,
       text: s,
-      tip: n === 0 ? '下面先看本卦卦辞，再看卦意与场景。' : '下面先列断卦依据所取的爻辞，再是全卦原文与每条动爻。'
+      tip: n === 0 ? '先看上面那段白话；想知道凭什么这么断，再看卦辞与大象。' : '先看上面那段白话；想追到原文，就看下面给的那几条爻辞。'
     };
   }
+
   var SCENES = [
     { key: 'career', label: '事业', hint: '可以问：这份工作要不要接、这次竞聘有无机会、要不要换行业、合作能不能成。' },
     { key: 'wealth', label: '财运', hint: '可以问：这笔投资能不能做、这笔钱何时能回、今年进项如何。别问「我什么时候发财」这类没法验证的问题。' },
@@ -89,9 +100,63 @@
     health: { focus: '身体上的事，卦只能提醒你哪一头弱、该往哪查，不能当诊断。', judge: '别拿卦替代就医：不舒服就去查，卦最多提醒你作息、情绪、劳累这几处别硬撑。' },
     exam: { focus: '考试、评比、面试这类事，看的是准备够不够、临场稳不稳、有没有意外因素。', judge: '偏弱的那一头就是短板：偏准备就补基本功，偏临场就把流程走顺（模拟一遍、证件路线都定好）。它不会告诉你分数。' },
     travel: { focus: '出行、赴约、跑手续这类事，看的是路上顺不顺、对方配不配合、会不会白跑一趟。', judge: '顺就按计划走，把时间定死；偏滞就把时间放宽、材料带齐、留一个改期的余地，别把当天排满。' },
-    thing: { focus: '挑座位、抽签、买件东西这类事，卦只给倾向，给不了精确答案。它看三件：这一趟顺不顺、拿到手的和你期待差多少、要不要将就。', judge: '座位远近、视野好坏这层细节，卦管不到。能定的是：卦顺就安心去，别再反复换；卦有变数就留后手——早些到、看清退换规则、备一个次选。' },
+    thing: { focus: '挑座位、抽签、买件东西这类事，卦只给倾向，给不了精确答案。它看三件：这一趟顺不顺、拿到手的和你期待差多少、要不要将就。', judge: '卦顺就安心去，别再反复换；卦有变数就留后手——早些到、看清退换规则、备一个次选。座位远近、视野好坏这种细节，卦管不到，别为难它。' },
     choice: { focus: '两个选项之间怎么选，卦看的是哪一边气顺、哪一边拖着、选了之后还有没有回头路。', judge: '别问「哪个更好」，先问「哪个我承担得起」。卦给的是倾向，最后那一步仍要你自己迈。' },
     none: { focus: '不分类时，读的是这一卦本身的处境与自处之道。', judge: '先看局势，再看自己的位置，最后看该进还是该守。' }
+  };
+
+  /* 填空：每类三格，可选。填了就把话说到你这件事上 */
+  var ASK_FIELDS = {
+    career: [
+      { k: 'a', label: '要问的是哪件事', ex: '这家公司的 offer 要不要接' },
+      { k: 'b', label: '你最在意什么', ex: '给的钱、还是人好不好处' },
+      { k: 'c', label: '时限或眼下情形', ex: '两周内要给答复' }
+    ],
+    wealth: [
+      { k: 'a', label: '这笔钱投在哪', ex: '要不要再加仓这只基金' },
+      { k: 'b', label: '你最在意什么', ex: '会不会亏、多久能回本' },
+      { k: 'c', label: '打算拿多久', ex: '半年左右' }
+    ],
+    love: [
+      { k: 'a', label: '关系里的那个人', ex: '交往半年的他' },
+      { k: 'b', label: '你最想弄清什么', ex: '他到底想不想认真' },
+      { k: 'c', label: '眼下情形', ex: '最近两周没怎么联系' }
+    ],
+    home: [
+      { k: 'a', label: '房子或家事', ex: '看中的这套二手房' },
+      { k: 'b', label: '你最在意什么', ex: '采光、噪音、还是价钱' },
+      { k: 'c', label: '时间', ex: '月底前要交定金' }
+    ],
+    health: [
+      { k: 'a', label: '哪里不舒服', ex: '右眼下眼皮肿了个包' },
+      { k: 'b', label: '多久了', ex: '三四天，不痛' },
+      { k: 'c', label: '最担心什么', ex: '要不要去医院查' }
+    ],
+    exam: [
+      { k: 'a', label: '哪场考试或评比', ex: '下个月的雅思' },
+      { k: 'b', label: '最担心哪一头', ex: '口语还是听力' },
+      { k: 'c', label: '还剩多久', ex: '三周' }
+    ],
+    travel: [
+      { k: 'a', label: '去哪、办什么事', ex: '周末去慕尼黑办签证' },
+      { k: 'b', label: '你最怕什么', ex: '白跑一趟' },
+      { k: 'c', label: '时间安排', ex: '周六上午去' }
+    ],
+    thing: [
+      { k: 'a', label: '要的是什么', ex: '演唱会抽到的看台票' },
+      { k: 'b', label: '你最在意什么', ex: '离舞台远不远、值不值这个价' },
+      { k: 'c', label: '什么时候用', ex: '下个月 12 号' }
+    ],
+    choice: [
+      { k: 'a', label: '两个选项', ex: '留在原单位，还是去新公司' },
+      { k: 'b', label: '你最在意什么', ex: '稳定，还是成长' },
+      { k: 'c', label: '什么时候必须定', ex: '这个月底' }
+    ],
+    none: [
+      { k: 'a', label: '想弄明白的事', ex: '最近整体的状态' },
+      { k: 'b', label: '你最在意什么', ex: '该进还是该守' },
+      { k: 'c', label: '时间', ex: '这一两个月' }
+    ]
   };
 
   /* 动爻落在哪一段，用一句短话点出来 */
@@ -116,6 +181,7 @@
     values: [],                       // 已记录的六个数，自下而上
     coins: ['bei', 'bei', 'bei'],     // 当前这一次三枚的结果，背=阳面
     scene: 'career',
+    ask: { a: '', b: '', c: '' },
     result: null,
     yilin: null,
     yilinState: 'idle',               // idle | loading | done | fail
@@ -326,7 +392,7 @@
     var own = h.scenes && h.scenes[key];
     if (own) { return own; }
     var g = GENERIC[key] || GENERIC.none;
-    var gist = String(h.gist || '').replace(/。+$/, '');
+    var gist = String(gistOf(h) || '').replace(/。+$/, '');
     return g.focus + '就这一卦来说：' + gist + '。' + moveLine(h, state.result) + g.judge;
   }
 
@@ -360,7 +426,7 @@
     if (n === 2) {
       var lo = data.movingIdx[0], hi = data.movingIdx[1];
       return [
-        '先看' + POS_LABEL[lo] + '（起因与条件），再看 ' + POS_LABEL[hi] + '（结果与去处），把两步之间的衔接理顺。',
+        '先看' + POS_LABEL[lo] + '（起因与条件），再看' + POS_LABEL[hi] + '（结果与去处），把两步之间的衔接理顺。',
         '只盯一处，忽略另一处的条件。'
       ];
     }
@@ -368,6 +434,30 @@
       '局面整体在换，先定方向（走向' + (ch ? ch.fullName : '新的一卦') + '），再分步动，一步一步看反应。',
       '多头并进、同一时间改太多事。'
     ];
+  }
+
+  /* 把填空和卦拼成一段白话 */
+  function askParagraph(data, h) {
+    var a = state.ask || {};
+    var filled = [a.a, a.b, a.c].filter(function (x) { return x && x.trim(); });
+    if (!filled.length) { return ''; }
+    var g = GENERIC[state.scene] || GENERIC.none;
+    var gist = String(gistOf(h) || '').replace(/。+$/, '');
+    var sentences = [];
+
+    var head = '你说的这一件是「' + (a.a || '这件事') + '」';
+    if (a.c && a.c.trim()) { head += '，时间上「' + a.c.trim() + '」'; }
+    if (a.b && a.b.trim()) { head += '，你最在意「' + a.b.trim() + '」'; }
+    sentences.push(head + '。');
+
+    sentences.push('放到这一卦上看：' + gist + '。');
+    sentences.push(moveLine(h, data));
+
+    var judge = (g.judge || '').split('；')[0].replace(/。$/, '');
+    if (judge) { sentences.push('就你在意的这一层：' + judge + '。'); }
+
+    sentences.push('卦不打分，只把局面的轻重告诉你；具体那一步，还得你自己拿主意。');
+    return sentences.join('');
   }
 
   function renderResult() {
@@ -389,13 +479,23 @@
     var acts = actionLines(data);
     html += '<div class="card plain-card"><p class="sec-title">总体解读' +
       (state.scene !== 'none' ? ' · ' + esc(sceneLabel(state.scene)) : '') + '</p>' +
-      '<p class="plain-lead">' + esc(h.fullName) + '：' + esc(h.gist) + '</p>';
+      '<p class="plain-lead">' + esc(h.fullName) + '：' + esc(gistOf(h)) + '</p>';
     if (ch) {
-      html += '<p class="plain-move">这一卦有变：走向「' + esc(ch.fullName) + '」——' + esc(ch.gist) + '。' +
+      html += '<p class="plain-move">这一卦有变：走向「' + esc(ch.fullName) + '」——' +
+        esc(String(gistOf(ch)).replace(/。+$/, '')) + '。' +
         '前半看本卦的处境，后半看之卦的出路，中间的转折就是那些动爻。</p>';
     }
-    html += '<div class="scene-block"><p class="scene-label">就你问的「' + esc(sceneLabel(state.scene)) + '」</p>' +
-      '<p class="scene-text">' + esc(sceneText(h, state.scene)) + '</p></div>' +
+    var askP = askParagraph(data, h);
+    if (askP) {
+      html += '<div class="ask-block"><p class="scene-label">照你填的问</p>' +
+        '<p class="ask-text">' + esc(askP) + '</p></div>';
+    }
+    var ownScene = !!(h.scenes && h.scenes[state.scene]);
+    if (!(askP && !ownScene)) {
+      html += '<div class="scene-block"><p class="scene-label">就你问的「' + esc(sceneLabel(state.scene)) + '」</p>' +
+        '<p class="scene-text">' + esc(sceneText(h, state.scene)) + '</p></div>';
+    }
+    html +=
       '<div class="act-block"><p class="scene-label">现在可以怎么做</p>' +
       '<p class="act-line"><span class="act-tag ok">宜</span>' + esc(acts[0]) + '</p>' +
       '<p class="act-line"><span class="act-tag no">忌</span>' + esc(acts[1]) + '</p></div>' +
@@ -837,13 +937,53 @@
         if (SCENES[i].key === state.scene) { $('#start-scene-hint').textContent = SCENES[i].hint; }
       }
     }
+    function paintAsk() {
+      var box = $('#ask-fields');
+      if (!box) { return; }
+      var list = ASK_FIELDS[state.scene] || ASK_FIELDS.none;
+      box.innerHTML = '';
+      list.forEach(function (f, i) {
+        var row = document.createElement('label');
+        row.className = 'ask-row';
+        var lb = document.createElement('span');
+        lb.className = 'ask-lb';
+        lb.textContent = f.label;
+        var input = document.createElement('input');
+        input.type = 'text';
+        input.className = 'ask-input';
+        input.setAttribute('data-k', f.k);
+        input.setAttribute('placeholder', '例：' + f.ex);
+        input.value = (state.ask && state.ask[f.k]) || '';
+        input.addEventListener('input', function () {
+          state.ask[f.k] = input.value;
+        });
+        row.appendChild(lb);
+        row.appendChild(input);
+        box.appendChild(row);
+      });
+    }
+
+    $('#btn-ask-template').addEventListener('click', function () {
+      var list = ASK_FIELDS[state.scene] || ASK_FIELDS.none;
+      $$('#ask-fields .ask-input').forEach(function (input, i) {
+        if (input.value.trim()) { return; }
+        var f = list[i];
+        if (f) { input.value = f.ex; state.ask[f.k] = f.ex; }
+      });
+      var first = $('#ask-fields .ask-input');
+      if (first) { first.focus(); }
+    });
+
     $$('#start-scenes .chip').forEach(function (btn) {
       btn.addEventListener('click', function () {
         state.scene = btn.getAttribute('data-scene');
+        state.ask = { a: '', b: '', c: '' };
         paintStartScenes();
+        paintAsk();
       });
     });
     paintStartScenes();
+    paintAsk();
 
     /* 首次使用须知：看没看过记在本地，之后直接进首页 */
     function markGuideSeen() {

@@ -825,3 +825,39 @@ details.fold p { margin: 10px 0 0; font-size: 14px; line-height: 1.9; color: #3d
 .act-tag.ok { background: #eaf1e6; color: #4d6b3f; }
 .act-tag.no { background: #f7e9e6; color: #8c4a3c; }
 .plain-body { font-size: 13px; color: #7b7468; line-height: 1.9; margin: 6px 0 0; }
+
+/* 首页：提问引导与填空 */
+.ask-tip {
+  margin: 10px 0 0;
+  font-size: 12.5px;
+  line-height: 1.8;
+  color: #8b8175;
+}
+.ask-tip b { color: #8a5a2b; font-weight: 600; }
+.ask-card .ask-note { margin: 0 0 12px; font-size: 12.5px; line-height: 1.8; color: #928878; }
+.ask-row { display: block; margin-bottom: 10px; }
+.ask-lb { display: block; font-size: 12.5px; color: #6f6353; margin-bottom: 4px; }
+.ask-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 9px 11px;
+  font-size: 14px;
+  font-family: inherit;
+  color: #3a352d;
+  background: #fefdfa;
+  border: 1px solid #e2d9c8;
+  border-radius: 6px;
+  outline: none;
+}
+.ask-input:focus { border-color: #c9a25c; background: #fff; }
+.ask-input::placeholder { color: #b9ae9c; }
+
+/* 结果页：照你填的问 */
+.ask-block {
+  margin: 12px 0 10px;
+  padding: 12px 14px;
+  border: 1px dashed #d9c6a2;
+  border-radius: 8px;
+  background: #fffdf8;
+}
+.ask-text { margin: 0; font-size: 14px; line-height: 1.95; color: #4c463c; }
