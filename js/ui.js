@@ -73,8 +73,35 @@
     { key: 'love', label: '感情', hint: '可以问：和这个人合不合适、这段关系还能不能走下去、要不要主动。' },
     { key: 'home', label: '家宅', hint: '可以问：搬家换房好不好、家里这段时间是否安顺、装修动工择时。' },
     { key: 'health', label: '健康', hint: '可以问：这段时间身体该注意什么、这个症状要不要去查。注意：卦象不能替代就医。' },
+    { key: 'exam', label: '考试名次', hint: '可以问：这次考得怎么样、能不能过、评比有没有名次、面试稳不稳。' },
+    { key: 'travel', label: '出行办事', hint: '可以问：这趟出行顺不顺、赴约能不能谈成、办手续会不会白跑。' },
+    { key: 'thing', label: '求物挑选', hint: '可以问：抽到的座位好不好、这个东西值不值得买、摇到的名额要不要去。' },
     { key: 'choice', label: '抉择', hint: '可以问：A 和 B 选哪个、走还是留、现在动还是再等。心里要有明确的两个选项。' },
     { key: 'none', label: '不分场景', hint: '只想通读这一卦的卦意，不落到具体事上。解读以卦辞与大象为主。' }
+  ];
+
+  /* 没有逐卦专门文案的类别，用这一套「怎么把卦套到这类事上」的通用口径兜底 */
+  var GENERIC = {
+    career: { focus: '工作上的事，看的是这家、这队人、这个位置跟你的气场合不合，以及现在推不推得动。', judge: '顺就趁势往前一步，把资源和人情都落到实处；偏滞就先稳住手上的活，别在这个节骨眼上硬换赛道。' },
+    wealth: { focus: '钱上的事，看的是进项稳不稳、这笔钱压不压在手上、会不会被别人的节奏带着走。', judge: '卦只谈态势不谈收益数字：顺就分批、留现金；偏滞就别加杠杆，也别因为一卦就把全部身家押进去。' },
+    love: { focus: '感情上的事，看的是两边是不是在一个节奏上，谁在主动、这层关系有没有在往前走。', judge: '顺就多见面、把话说明白；偏滞就先别逼对方表态，把相处的质量守住，比追问结果有用。' },
+    home: { focus: '家里的事，看的是这一处气顺不顺、住的人合不合、动不动工、邻里吵不吵。', judge: '顺就按计划收拾安顿；偏滞就缓一缓，先解决漏水、采光、噪音这类实事，再谈风水吉凶。' },
+    health: { focus: '身体上的事，卦只能提醒你哪一头弱、该往哪查，不能当诊断。', judge: '别拿卦替代就医：不舒服就去查，卦最多提醒你作息、情绪、劳累这几处别硬撑。' },
+    exam: { focus: '考试、评比、面试这类事，看的是准备够不够、临场稳不稳、有没有意外因素。', judge: '偏弱的那一头就是短板：偏准备就补基本功，偏临场就把流程走顺（模拟一遍、证件路线都定好）。它不会告诉你分数。' },
+    travel: { focus: '出行、赴约、跑手续这类事，看的是路上顺不顺、对方配不配合、会不会白跑一趟。', judge: '顺就按计划走，把时间定死；偏滞就把时间放宽、材料带齐、留一个改期的余地，别把当天排满。' },
+    thing: { focus: '挑座位、抽签、买件东西这类事，卦只给倾向，给不了精确答案。它看三件：这一趟顺不顺、拿到手的和你期待差多少、要不要将就。', judge: '座位远近、视野好坏这层细节，卦管不到。能定的是：卦顺就安心去，别再反复换；卦有变数就留后手——早些到、看清退换规则、备一个次选。' },
+    choice: { focus: '两个选项之间怎么选，卦看的是哪一边气顺、哪一边拖着、选了之后还有没有回头路。', judge: '别问「哪个更好」，先问「哪个我承担得起」。卦给的是倾向，最后那一步仍要你自己迈。' },
+    none: { focus: '不分类时，读的是这一卦本身的处境与自处之道。', judge: '先看局势，再看自己的位置，最后看该进还是该守。' }
+  };
+
+  /* 动爻落在哪一段，用一句短话点出来 */
+  var POS_STAGE = [
+    '刚刚起头，根基还没扎稳',
+    '内部配合的阶段，身边人的态度很要紧',
+    '进退的关口，最容易卡住',
+    '外部环境的阶段，对方的条件说了算',
+    '主导位，关键的人和资源在这里',
+    '收尾阶段，事情已见分晓'
   ];
 
   function sceneLabel(key) {
@@ -296,7 +323,51 @@
     if (key === 'none') {
       return '先不分类的时候，读卦辞与大象最要紧。这一卦的自处之道是：' + h.image;
     }
-    return (h.scenes && h.scenes[key]) || '此卦暂未单独写这一场景的解读，可参考卦辞与大象体会。';
+    var own = h.scenes && h.scenes[key];
+    if (own) { return own; }
+    var g = GENERIC[key] || GENERIC.none;
+    var gist = String(h.gist || '').replace(/。+$/, '');
+    return g.focus + '就这一卦来说：' + gist + '。' + moveLine(h, state.result) + g.judge;
+  }
+
+  /* 这一卦在动还是不动，动在哪一段 */
+  function moveLine(h, data) {
+    if (!data || !data.movingIdx || !data.movingIdx.length) {
+      return '六爻都不动，事情大体按现在的样子走，不必刻意改道。';
+    }
+    var idx = data.movingIdx[data.movingIdx.length - 1];
+    var names = data.movingIdx.map(function (i) { return POS_LABEL[i]; }).join('、');
+    return '动的是' + names + '，变数主要落在' + POS_LABEL[idx] + '——' + POS_STAGE[idx] + '。';
+  }
+
+  /* 现在可以怎么做：按静 / 一爻动 / 两爻动 / 多爻动给两句行动提示 */
+  function actionLines(data) {
+    var n = data.movingIdx.length;
+    var ch = data.changed;
+    if (n === 0) {
+      return [
+        '按现在的做法往下走，把手上这件事做扎实，不必因为一卦就改道。',
+        '临时起意大动，或者反复重摇、直到摇出自己喜欢的那一卦。'
+      ];
+    }
+    if (n === 1) {
+      var i = data.movingIdx[0];
+      return [
+        '力气放在' + POS_LABEL[i] + '这一步：' + POS_STAGE[i] + '，就在这儿使劲。',
+        '跳过去谈后面的事，或者指望它自己会变。'
+      ];
+    }
+    if (n === 2) {
+      var lo = data.movingIdx[0], hi = data.movingIdx[1];
+      return [
+        '先看' + POS_LABEL[lo] + '（起因与条件），再看 ' + POS_LABEL[hi] + '（结果与去处），把两步之间的衔接理顺。',
+        '只盯一处，忽略另一处的条件。'
+      ];
+    }
+    return [
+      '局面整体在换，先定方向（走向' + (ch ? ch.fullName : '新的一卦') + '），再分步动，一步一步看反应。',
+      '多头并进、同一时间改太多事。'
+    ];
   }
 
   function renderResult() {
@@ -312,21 +383,25 @@
     html += '<div class="card notice-card"><p class="notice-title">请先读这一句</p>' +
       '<p class="notice-text">本工具为传统易学文化学习参考，只是古人的象喻思路，<b>不构成人生、投资、医疗决策依据</b>；有实事要定，请依常识、专业意见与实际条件判断。</p></div>';
 
-    /* ① 总体解读：先给看得懂的白话，再给所问这一类 */
+    /* ① 总体解读：先给看得懂的白话，再落到你问的事，最后给行动提示 */
     var ph = plainOf(h.seq);
     var chPlain = ch ? plainOf(ch.seq) : null;
+    var acts = actionLines(data);
     html += '<div class="card plain-card"><p class="sec-title">总体解读' +
       (state.scene !== 'none' ? ' · ' + esc(sceneLabel(state.scene)) : '') + '</p>' +
-      '<p class="plain-lead">' + esc(h.fullName) + '：' + esc(h.gist) + '</p>' +
-      (ph && ph.j ? '<p class="plain-body">白话：' + esc(ph.j) + '</p>' : '');
+      '<p class="plain-lead">' + esc(h.fullName) + '：' + esc(h.gist) + '</p>';
     if (ch) {
       html += '<p class="plain-move">这一卦有变：走向「' + esc(ch.fullName) + '」——' + esc(ch.gist) + '。' +
-        '前半看本卦的处境，后半看之卦的出路，中间的转折就是那些动爻。' +
-        (chPlain && chPlain.j ? '之卦的意思，说白了是：' + esc(chPlain.j) : '') + '</p>';
+        '前半看本卦的处境，后半看之卦的出路，中间的转折就是那些动爻。</p>';
     }
     html += '<div class="scene-block"><p class="scene-label">就你问的「' + esc(sceneLabel(state.scene)) + '」</p>' +
-      '<p class="scene-text">' + esc(sceneText(h, state.scene)) + '</p></div>';
-    html += '<p class="plain-foot">下面几块是卦的原文与取用规矩，想深究再看。</p></div>';
+      '<p class="scene-text">' + esc(sceneText(h, state.scene)) + '</p></div>' +
+      '<div class="act-block"><p class="scene-label">现在可以怎么做</p>' +
+      '<p class="act-line"><span class="act-tag ok">宜</span>' + esc(acts[0]) + '</p>' +
+      '<p class="act-line"><span class="act-tag no">忌</span>' + esc(acts[1]) + '</p></div>' +
+      (ph && ph.j ? '<p class="plain-body">卦辞直译：' + esc(ph.j) + '</p>' : '') +
+      (ch && chPlain && chPlain.j ? '<p class="plain-body">之卦直译：' + esc(chPlain.j) + '</p>' : '') +
+      '<p class="plain-foot">下面几块是卦的原文与取用规矩，想深究再看。</p></div>';
 
     /* ② 卦图与卦名 */
     html += '<div class="card result-head">' +
