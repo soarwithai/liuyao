@@ -331,7 +331,7 @@ ZG.YL_OVERRIDES = {
   var goodSeq = new RegExp(ZG.YL_TONE.goodSeq, 'g');
   var badSeq = new RegExp(ZG.YL_TONE.badSeq, 'g');
 
-  function toneOf(text) {
+  function toneScore(text) {
     var parts = text.split(/[。；]/).filter(Boolean);
     var body = parts.join('。') + '。' + (parts[parts.length - 1] || '') + '。';   // 末句加倍
     var score = 0;
@@ -345,6 +345,10 @@ ZG.YL_OVERRIDES = {
       if (ZG.YL_TONE.good.indexOf(c) >= 0) { score += 1; }
       else if (ZG.YL_TONE.bad.indexOf(c) >= 0) { score -= 1; }
     }
+    return score;
+  }
+  function toneOf(text) {
+    var score = toneScore(text);
     return score >= 2 ? 'good' : score <= -2 ? 'bad' : 'mixed';
   }
 
@@ -413,6 +417,7 @@ ZG.YL_OVERRIDES = {
   };
 
   ZG.yilinTone = toneOf;
+  ZG.yilinToneScore = toneScore;
 
   ZG.YL_TONE_TEXT = {
     good: {

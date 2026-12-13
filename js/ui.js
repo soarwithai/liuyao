@@ -364,6 +364,7 @@
   }
 
   var CAT_NAME = { ce: '事业', we: '财运', lo: '感情', ho: '家宅', he: '健康', ch: '抉择', no: '不分类别' };
+  var SCENE_KEYS = ['ce', 'we', 'lo', 'ho', 'he', 'ch'];
 
   /* 页面最下方的折叠栏：这一卦怎么来的、怎么定读哪几句、这次读的是哪几句 */
   function castFold(data) {
@@ -449,15 +450,33 @@
     return out;
   }
 
-  /* 读其中一处时的「就某一类来看」：按这一处的处事方向，取该类别的一句话 */
+  /* 读其中一处时的「就某一类来看」：这一处、这一类各写的一句（line-scenes-*.js） */
   function lineSceneOf(r, hex) {
     var key = state.category || 'no';
-    var Z = window.ZG;
-    if (key === 'no' || !Z || !Z.LINE_MOODS || !Z.MOOD_TEXT) { return ''; }
-    var moods = Z.LINE_MOODS[hex.seq];
-    var lines = moods && Z.MOOD_TEXT[moods.charAt(r.idx)];
-    if (!lines || !lines[key] || !lines[key].length) { return ''; }
-    return '就「' + CAT_NAME[key] + '」来看：' + lines[key][r.idx % lines[key].length];
+    var rows = (window.ZG && ZG.LINE_SCENES && ZG.LINE_SCENES[hex.seq]) || null;
+    if (key === 'no' || !rows || !rows[r.idx]) { return ''; }
+    var one = rows[r.idx][SCENE_KEYS.indexOf(key)];
+    return one ? '就「' + CAT_NAME[key] + '」来看：' + one : '';
+  }
+
+  /* 这一处爻辞的处事方向：go 往前、stop 退止、wait 先等、hold 其余 */
+  function stanceOf(r, hex) {
+    var moods = (window.ZG && ZG.LINE_MOODS && ZG.LINE_MOODS[hex.seq]) || '';
+    var c = moods.charAt(r.idx);
+    if ('AUM'.indexOf(c) >= 0) { return 'go'; }
+    if ('XRQ'.indexOf(c) >= 0) { return 'stop'; }
+    if (c === 'W') { return 'wait'; }
+    return 'hold';
+  }
+
+  /* 这次读到的几处，是否一致地「进」或「退」（用来和易林的走向对照） */
+  function castStance(data) {
+    var lineRefs = data.plan.refs.filter(function (r) { return r.kind === 'line'; });
+    if (!lineRefs.length) { return ''; }
+    var st = lineRefs.map(function (r) { return stanceOf(r, r.from === 'primary' ? data.primary : data.changed); });
+    if (st.every(function (s) { return s === 'go'; })) { return 'go'; }
+    if (st.every(function (s) { return s === 'stop'; })) { return 'stop'; }
+    return '';
   }
 
   /* 某一处的详细白话（line-readings-*.js）；没写到的那一处退回一句白话 */
@@ -603,7 +622,28 @@
       if (!tip) { return ''; }
       var label = (state.category && state.category !== 'no') ? '通俗参考（' + CAT_NAME[state.category] + '）：' : '通俗参考：';
       return '<p class="yl-sense">' + label + esc(tip) + '</p>' +
-        '<p class="yl-foot">焦氏易林为汉代寓言式占辞，多用故事意象表达启示，没有唯一标准答案，仅作参考。</p>';
+        '<p class="yl-foot">焦氏易林为汉代寓言式占辞，多用故事意象表达启示，没有唯一标准答案，仅作参考。</p>' +
+        yilinDiffHtml(text, tip);
+    }
+
+    /* 卦文与易林走向不一致时说明一句，免得读者被两种相反的说法绕住。
+       只在两头都很明确时才提：卦文几处的方向一致，易林吉凶的分量够重，
+       且页面显示的通俗参考本身没有站在卦文这一边 */
+    var CAUTION = /守成|冒进|别急|先别|不要急|退一步|止损|收手|放一放|再等等|谨慎|小心|留好退路|不轻|不宜.{0,4}(出手|投入|行动|往前|扩张|加仓)|先核实|别被/;
+    var FORWARD = /放开手|可以.{0,4}(出手|投入|行动|往前|推进|去做|定下)|大胆|主动|前往|顺势|借.{0,3}势|往前走一步/;
+    function yilinDiffHtml(text, tip) {
+      var stance = castStance(state.result);
+      if (!stance || !(window.ZG && ZG.yilinTone)) { return ''; }
+      var tone = ZG.yilinTone(text);
+      var weight = ZG.yilinToneScore ? Math.abs(ZG.yilinToneScore(text)) : 0;
+      if (weight < 3) { return ''; }
+      if (stance === 'go' && tone === 'bad' && !(tip && FORWARD.test(tip))) {
+        return '<p class="yl-diff">提示：上面的卦文说可以往前走，这一条易林的吉凶却偏不利。两套书对这一次的说法不一致，以按古法读到的卦文为主，易林当作另一面的提醒来看。</p>';
+      }
+      if (stance === 'stop' && tone === 'good' && !(tip && CAUTION.test(tip))) {
+        return '<p class="yl-diff">提示：上面的卦文说该收手或退让，这一条易林的吉凶却偏有利。两套书对这一次的说法不一致，以按古法读到的卦文为主，易林当作另一面的提醒来看。</p>';
+      }
+      return '';
     }
 
     /* 尚秉和《焦氏易林注》：按本卦懒加载，默认折叠 */
