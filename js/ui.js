@@ -101,12 +101,13 @@
   /* ---------------- 状态 ---------------- */
   var state = {
     values: [],                       // 已记录的六个数，自下而上
-    coins: ['bei', 'bei', 'bei'],     // 当前这一次三枚的结果，背=阳面
+    coins: ['none', 'none', 'none'],   // 这一次三枚的结果：none 未选 | bei 背 | zi 字
     ask: { a: '', b: '', c: '' },
     result: null,
     yilin: null,
     yilinState: 'idle',               // idle | loading | done | fail
-    settings: { tuan: true, image: true, xiang: true, pos: true, yilinPlain: true }
+    settings: { yilinPlain: true },
+    question: ''
   };
 
   var LS_KEY = 'tongqian_gua_settings_v1';
@@ -196,29 +197,39 @@
     coins.forEach(function (btn, i) {
       var f = state.coins[i];
       btn.setAttribute('data-face', f);
-      btn.textContent = f === 'bei' ? '背' : '字';
+      btn.textContent = f === 'bei' ? '背' : f === 'zi' ? '字' : '？';
     });
     renderPreview();
   }
 
+  function coinsReady() {
+    return state.coins.every(function (f) { return f === 'bei' || f === 'zi'; });
+  }
+
   function renderPreview() {
-    var v = eng.valueFromFaces(state.coins);
+    var ready = coinsReady();
+    $('#btn-confirm').disabled = !ready || state.values.length >= 6;
+    if (!ready) {
+      $('#cast-preview').innerHTML = '<span class="pv-wait">三枚硬币各点一下，选「字」或「背」</span>';
+    } else {
+      var v = eng.valueFromFaces(state.coins);
     var meta = eng.VALUE_META[v];
     var backs = state.coins.filter(function (f) { return f === 'bei'; }).length;
     var words = backs === 3 ? '三背' : backs === 2 ? '两背一字' : backs === 1 ? '一背两字' : '三字';
     var html = words + ' → <b>' + meta.name + ' ' + v + '</b>';
     if (meta.moving) { html += ' <span class="mv">会变 ' + (v === 9 ? '○' : '×') + '</span>'; }
-    html += qmark(meta.name);
-    $('#cast-preview').innerHTML = html;
+      html += qmark(meta.name);
+      $('#cast-preview').innerHTML = html;
+    }
 
     var step = Math.min(state.values.length + 1, 6);
     $('#cast-step').textContent = '第 ' + step + ' 次 · ' + POS_WHERE[step - 1];
   }
 
   function commitCast() {
-    if (state.values.length >= 6) { return; }
+    if (state.values.length >= 6 || !coinsReady()) { return; }
     state.values.push(eng.valueFromFaces(state.coins));
-    state.coins = ['bei', 'bei', 'bei'];
+    state.coins = ['none', 'none', 'none'];
     renderCoins();
     renderCastHex();
 
@@ -308,7 +319,9 @@
     html += '<div class="card notice-card"><p class="notice-text">本工具为传统易学文化学习参考，只是古人的象喻思路，<b>不构成人生、投资、医疗决策依据</b>；有实事要定，请依常识、专业意见与实际条件判断。</p></div>';
 
     /* ② 卦图：本卦与变卦 */
-    html += '<div class="card result-head">' +
+    var q = state.question || '';
+    html += (q ? '<div class="ask-block"><p class="ask-text">你问的事：' + esc(q) + '</p></div>' : '') +
+      '<div class="card result-head">' +
       '<div class="hex-col"><div id="hex-primary"></div></div>' +
       '<div class="head-body">' +
       '<p class="hex-name">' + esc(h.fullName) + '</p>' +
@@ -321,14 +334,15 @@
       '</div></div>';
 
     /* ③ 卦文：只列这次要读的原文，不讲怎么推出来的 */
-    html += '<div class="card"><p class="sec-title">卦文</p>' + renderTexts(data) + '</div>';
+    html += '<div class="card"><p class="sec-title">卦文</p>' +
+      '<p class="txt-howto">' + esc(howtoRead(data)) + '</p>' + renderTexts(data) + '</div>';
 
     /* ④ 卦文解读：详细白话，通用、留余地 */
     html += '<div class="card read-card"><p class="sec-title">卦文解读</p>' +
-      '<p class="read-body">' + esc(readingOf(h.seq)) + '</p>' +
+      readingHtml(readingOf(h.seq), '') +
       '<p class="read-body read-mid">' + esc(transitionOf(h.seq, data.movingIdx.length)) + '</p>' +
-      (ch ? '<p class="read-body"><span class="read-lead">事情往后走，会转到「' + esc(ch.fullName) + '」这一卦：</span>' +
-        esc(readingOf(ch.seq)) + '</p>' : '') +
+      (ch ? readingHtml(readingOf(ch.seq),
+        '事情往后走，会转到「' + esc(ch.fullName) + '」这一卦：') : '') +
       '</div>';
 
     /* ⑤ 焦氏易林 */
@@ -349,6 +363,67 @@
     }
 
     loadYilin();
+  }
+
+  /* 卦文下面的一句读法：翻了多处时该以哪一句为主 */
+  function howtoRead(data) {
+    var n = data.movingIdx.length;
+    if (n === 0) { return '六次都没翻，读整卦的话。'; }
+    if (n === 1) { return '只翻了一处，读这一处的话。'; }
+    if (n === 2) { return '翻了两处，两处的话都读，以靠上的一处为主。'; }
+    if (n === 3) { return '翻了三处，先读这一卦整卦的话，再读变出来的卦整卦的话。'; }
+    if (n === 4) { return '翻了四处，读变出来的卦里两处没翻的话，以靠下的一处为主。'; }
+    if (n === 5) { return '翻了五处，读变出来的卦里唯一没翻的那一处。'; }
+    return (data.plan.refs.length && data.plan.refs[0].kind === 'yong')
+      ? '六处全翻，按古法读「' + refLabel(data.plan.refs[0], data) + '」。'
+      : '六处全翻，读变出来的卦整卦的话。';
+  }
+
+  /* 把一条解读拆成「局面 / 宜 / 不宜 / 收尾」四个小段；拆不开就整段照原样 */
+  function splitReading(text) {
+    function cutAt(t) {                     // 按句号切句，保留句号
+      var out = [], buf = '';
+      for (var i = 0; i < t.length; i++) {
+        buf += t.charAt(i);
+        if (t.charAt(i) === '。') { out.push(buf); buf = ''; }
+      }
+      if (buf) { out.push(buf); }
+      return out;
+    }
+    var iYi = -1;
+    for (var i = 0; i < text.length; i++) {
+      if (text.charAt(i) === '宜' && '也不'.indexOf(text.charAt(i - 1)) < 0) { iYi = i; break; }
+    }
+    var iNo = iYi < 0 ? -1 : text.indexOf('不宜', iYi);
+    if (iYi < 0 || iNo < 0) { return [text]; }
+
+    /* 「此时单打独斗最吃亏，宜…」「散的时候宜收」：「宜」前面这个没说完的小句，跟着「宜」走 */
+    var leadEnd = iYi;
+    for (var j = iYi - 1; j >= 0 && iYi - j <= 40; j--) {
+      if ('。；'.indexOf(text.charAt(j)) >= 0) { leadEnd = j + 1; break; }
+    }
+    if (!leadEnd) { return [text]; }
+
+    var lead = text.slice(0, leadEnd);
+    var yi = text.slice(leadEnd, iNo);
+    var buyi = '', tail = '', stage = 0;      // 0 不宜 1 收尾
+    cutAt(text.slice(iNo)).forEach(function (sen) {
+      if (stage === 0 && sen.indexOf('不宜') === 0) { buyi += sen; return; }
+      if (stage === 0 && (sen.indexOf('也宜') === 0 || sen.charAt(0) === '宜')) { yi += sen; return; }
+      stage = 1;
+      tail += sen;
+    });
+    if (!yi || !buyi) { return [text]; }
+    return [lead, yi, buyi, tail].filter(Boolean);
+  }
+
+  function readingHtml(text, lead) {
+    var parts = splitReading(text);
+    var cls = ['read-body', 'read-body read-yi', 'read-body read-no', 'read-body read-end'];
+    return parts.map(function (p, i) {
+      return '<p class="' + (cls[Math.min(i, 3)]) + '">' + (i === 0 && lead ? '<span class="read-lead">' + lead + '</span>' : '') +
+        esc(p) + '</p>';
+    }).join('');
   }
 
   /* 六十四卦详细白话 */
@@ -523,6 +598,13 @@
     y += 30;
     parts.push(text('第 ' + h.seq + ' 卦 · ' + h.notation, PAD, 20, '#6b655c', { y: y }));
     y += 40;
+    if (state.question) {
+      wrapText('所问：' + state.question, 19, INNER).forEach(function (ln) {
+        parts.push(text(ln, PAD, 19, '#6b655c', { y: y }));
+        y += 30;
+      });
+      y += 10;
+    }
 
     /* 卦图（右侧） */
     var hy = y;
@@ -590,11 +672,14 @@
     y += 40;
     parts.push(text('卦文解读', PAD, 20, '#a8823c', { y: y, weight: 600 }));
     y += 32;
-    wrapText(readingOf(h.seq), 20, INNER).forEach(function (ln) {
-      parts.push(text(ln, PAD, 20, '#3a3630', { y: y }));
-      y += 32;
+    splitReading(readingOf(h.seq)).forEach(function (para) {
+      wrapText(para, 20, INNER).forEach(function (ln) {
+        parts.push(text(ln, PAD, 20, '#3a3630', { y: y }));
+        y += 32;
+      });
+      y += 8;
     });
-    y += 6;
+    y -= 2;
     wrapText(transitionOf(h.seq, data.movingIdx.length), 19, INNER, 'mid')
       .forEach(function (ln) {
         parts.push(text(ln, PAD, 19, '#6b655c', { y: y }));
@@ -602,11 +687,18 @@
       });
     if (ch) {
       y += 8;
-      wrapText('事情往后走，会转到「' + ch.fullName + '」：' + readingOf(ch.seq), 19, INNER)
+      var chParts = splitReading(readingOf(ch.seq));
+      wrapText('事情往后走，会转到「' + ch.fullName + '」：' + chParts.shift(), 19, INNER)
         .forEach(function (ln) {
           parts.push(text(ln, PAD, 19, '#4a463f', { y: y }));
           y += 30;
         });
+      chParts.forEach(function (para) {
+        wrapText(para, 19, INNER).forEach(function (ln) {
+          parts.push(text(ln, PAD, 19, '#4a463f', { y: y }));
+          y += 30;
+        });
+      });
     }
 
     /* 页脚 */
@@ -682,20 +774,31 @@
 
   function resetAll() {
     state.values = [];
-    state.coins = ['bei', 'bei', 'bei'];
+    state.coins = ['none', 'none', 'none'];
     state.result = null;
-    state.yilinState = 'idle';
+    state.question = '';
+    var inp = $('#ask-input');
+    if (inp) { inp.value = ''; }
     renderCoins();
     renderCastHex();
     switchScreen('start');
+    window.scrollTo(0, 0);
+  }
+
+  /* 撤回最后一次记录，回去重摇 */
+  function undoCast() {
+    if (!state.values.length) { return; }
+    state.values.pop();
+    state.result = null;
+    renderCoins();
+    renderCastHex();
+    switchScreen('cast');
+    window.scrollTo(0, 0);
   }
 
   /* ---------------- 设置面板 / 术语弹窗 ---------------- */
   function openSheet() {
-    $('#opt-tuan').checked = state.settings.tuan;
-    $('#opt-image').checked = state.settings.image;
-    $('#opt-xiang').checked = state.settings.xiang;
-    $('#opt-pos').checked = state.settings.pos;
+    $('#opt-yilin-plain').checked = state.settings.yilinPlain;
     $('#mask').classList.add('show');
     $('#sheet-settings').classList.add('show');
   }
@@ -728,7 +831,7 @@
     /* 硬币点击：字 ⇄ 背 */
     $$('#coins .coin').forEach(function (btn, i) {
       btn.addEventListener('click', function () {
-        state.coins[i] = state.coins[i] === 'bei' ? 'zi' : 'bei';
+        state.coins[i] = state.coins[i] === 'bei' ? 'zi' : 'bei';   // 未选 → 背 → 字 → 背
         renderCoins();
         var nudge = $('#cast-nudge');
         if (nudge) { nudge.hidden = false; }
@@ -738,8 +841,13 @@
     $('#btn-confirm').addEventListener('click', commitCast);
 
     $('#btn-clear').addEventListener('click', function () {
-      state.coins = ['bei', 'bei', 'bei'];
+      state.coins = ['none', 'none', 'none'];
       renderCoins();
+    });
+    $('#btn-undo-cast').addEventListener('click', undoCast);
+    $('#btn-undo').addEventListener('click', undoCast);
+    $('#ask-input').addEventListener('input', function () {
+      state.question = this.value.trim();
     });
 
     /* 首次使用须知：看没看过记在本地，之后直接进首页 */
@@ -790,15 +898,6 @@
         }
       });
     }
-
-    ['tuan', 'image', 'xiang', 'pos'].forEach(function (k) {
-      var el = $('#opt-' + k);
-      el.addEventListener('change', function () {
-        state.settings[k] = el.checked;
-        saveSettings();
-        if (state.result) { renderResult(); }
-      });
-    });
 
     $('#mask').addEventListener('click', function () { closeSheet(); closeTip(); });
     $('#tip-close').addEventListener('click', closeTip);
