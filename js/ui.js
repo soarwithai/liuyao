@@ -467,7 +467,9 @@
       var head = r.from === 'primary' ? '' : '变出来的卦 · ';
       out += '<div class="txt-item">' +
         '<p class="txt-head">' + head + refLabel(r, data) + '</p>' +
-        '<p class="txt-body">' + esc(refBody(r, data)) + '</p></div>';
+        '<p class="txt-body">' + esc(refBody(r, data)) + '</p>' +
+        (refPlain(r, data) ? '<p class="txt-plain">白话：' + esc(refPlain(r, data)) + '</p>' : '') +
+        '</div>';
     });
     return out;
   }
@@ -482,7 +484,16 @@
     return '';
   }
 
-  /* ---------------- 焦氏易林：出结果后自动读取本地 JSON 并直接列出 ---------------- */
+  /* 引用到的卦辞、爻辞、用九用六的白话（plain-a/b.js 与 yong-plain.js） */
+  function refPlain(r, data) {
+    var hex = r.from === 'primary' ? data.primary : data.changed;
+    if (!hex || !window.ZG) { return ''; }
+    var plain = (ZG.plain && ZG.plain[hex.seq]) || {};
+    if (r.kind === 'judgment') { return plain.j || ''; }
+    if (r.kind === 'line') { return (plain.l || [])[r.idx] || ''; }
+    if (r.kind === 'yong') { return (ZG.YONG_PLAIN || {})[hex.seq] || ''; }
+    return '';
+  }
   function loadYilin() {
     var box = $('#yilin-box');
     if (!box) { return; }
@@ -682,6 +693,13 @@
         parts.push(text(ln, PAD, 21, '#2c2a26', { y: y }));
         y += 32;
       });
+      var gloss = refPlain(r, data);
+      if (gloss) {
+        wrapText('白话：' + gloss, 18, INNER).forEach(function (ln) {
+          parts.push(text(ln, PAD, 18, '#6f685c', { y: y }));
+          y += 28;
+        });
+      }
       y += 6;
     });
 
