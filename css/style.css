@@ -333,6 +333,13 @@ details.fold summary::-webkit-details-marker { display: none; }
 details.fold summary::after { content: " ＋"; font-size: 12px; }
 details.fold[open] summary::after { content: " －"; }
 details.fold p { margin: 10px 0 0; font-size: 14px; line-height: 1.9; color: #3d3a34; }
+.cast-fold { margin-top: 16px; }
+.cast-fold p b { color: var(--ink); font-weight: 600; }
+.fold-table { width: 100%; margin: 10px 0 0; border-collapse: collapse; font-size: 13px; line-height: 1.7; }
+.fold-table th, .fold-table td { padding: 6px 8px; border: 1px solid var(--line); text-align: left; vertical-align: top; }
+.fold-table th { font-weight: 600; color: var(--ink); background: #fbf6ec; white-space: nowrap; }
+.fold-table td:first-child { white-space: nowrap; color: var(--ink-soft); }
+.fold-table tr.on td { background: rgba(168, 130, 60, .1); color: var(--ink); }
 
 .rule-text {
   font-size: 14px;
@@ -901,15 +908,6 @@ details.fold p { margin: 10px 0 0; font-size: 14px; line-height: 1.9; color: #3d
 .txt-head { margin: 0 0 4px; font-size: 11px; letter-spacing: 1px; color: var(--gold); }
 .txt-body { margin: 0; font-size: 16px; line-height: 1.9; color: var(--ink); }
 .txt-plain { margin: 4px 0 0; font-size: 14px; line-height: 1.85; color: var(--ink-soft); }
-.txt-howto {
-  margin: -4px 0 14px;
-  padding: 8px 12px;
-  font-size: 13px;
-  line-height: 1.8;
-  color: #7a6a52;
-  background: #fbf6ec;
-  border-radius: 6px;
-}
 
 .read-card .read-body { margin: 0 0 14px; font-size: 15px; line-height: 2; color: var(--ink); }
 .read-card .read-body:last-child { margin-bottom: 0; }
@@ -917,7 +915,6 @@ details.fold p { margin: 10px 0 0; font-size: 14px; line-height: 1.9; color: #3d
 .read-card .read-yi { padding-left: 12px; border-left: 2px solid #cfe0c4; }
 .read-card .read-no { padding-left: 12px; border-left: 2px solid #eccfc8; }
 .read-card .read-end { color: #5d574e; }
-.read-card .read-mid { color: var(--ink-2, #6b655c); font-size: 14.5px; }
 .read-card .read-scene {
   margin: 0; padding: 10px 12px; border-left: 2px solid var(--gold);
   background: rgba(168, 130, 60, .07); border-radius: 4px;

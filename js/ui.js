@@ -320,19 +320,12 @@
         '<div id="hex-changed"></div></div>' : '') +
       '</div></div>';
 
-    /* ③ 卦文：只列这次要读的原文，不讲怎么推出来的 */
-    html += '<div class="card"><p class="sec-title">卦文</p>' +
-      '<p class="txt-howto">' + esc(howtoRead(data)) + '</p>' + renderTexts(data) + '</div>';
+    /* ③ 卦文：只列这次要读的原文；读法的说明收在页面最下方的折叠栏里 */
+    html += '<div class="card"><p class="sec-title">卦文</p>' + renderTexts(data) + '</div>';
 
-    /* ④ 卦文解读：详细白话，通用、留余地 */
+    /* ④ 卦文解读：这次读哪几句原文，就讲哪几句，通用、留余地 */
     html += '<div class="card read-card"><p class="sec-title">卦文解读</p>' +
-      sceneLine(h, '') +
-      readingHtml(readingOf(h.seq), '') +
-      '<p class="read-body read-mid">' + esc(transitionOf(h.seq, data.movingIdx.length)) + '</p>' +
-      (ch ? readingHtml(readingOf(ch.seq),
-        '事情往后走，会转到「' + esc(ch.fullName) + '」这一卦：') +
-        sceneLine(ch, '转到这一卦之后，') : '') +
-      '</div>';
+      readingHtmlOf(data) + '</div>';
 
     /* ⑤ 焦氏易林 */
     html += '<div class="card"><p class="sec-title">焦氏易林参考</p>' +
@@ -342,7 +335,9 @@
     html += '<div class="card"><p class="sec-title">版本与白话说明</p>' +
       '<p class="note-text">经文文字依<b>通行本</b>（王弼注、孔颖达疏《周易正义》，即《十三经注疏》本），卦序亦用通行本卦序。结果页只列卦辞、爻辞和乾、坤两卦的「用九」「用六」，各附一句白话。' +
       '白话是本工具自撰的现代汉语串讲，义理脉络参照朱熹《周易本义》与程颐《伊川易传》的读法，<b>不是任何一家译本的照抄</b>；遇异文以通行本为准。' +
-      '焦氏易林文字依校定本，4096 条全部收录，与道藏本、尚秉和注本互校。尚注 4006 条随包附在易林条目下，取自常秉义点校本扫描转录，未经逐字校对，个别字或有识别之误。</p></div>';
+      '卦文解读只讲上面列出的那几句：读整卦的卦辞时讲整卦，读其中一处时讲那一处，不把别处的说法混进来。' +
+      '焦氏易林文字依校定本，4096 条全部收录，与道藏本、尚秉和注本互校。尚注 4006 条随包附在易林条目下，取自常秉义点校本扫描转录，未经逐字校对，个别字或有识别之误。</p>' +
+      castFold(data) + '</div>';
 
     $('#result-body').innerHTML = html;
 
@@ -370,14 +365,99 @@
 
   var CAT_NAME = { ce: '事业', we: '财运', lo: '感情', ho: '家宅', he: '健康', ch: '抉择', no: '不分类别' };
 
-  /* 「就某一类来看」：取这一卦在所选类别下的一句话 */
-  function sceneLine(h, prefix) {
+  /* 页面最下方的折叠栏：这一卦怎么来的、怎么定读哪几句、这次读的是哪几句 */
+  function castFold(data) {
+    var h = data.primary, ch = data.changed;
+    var n = data.movingIdx.length;
+    var CN = ['初', '二', '三', '四', '五', '上'];
+    var vals = data.values.map(function (v, i) {
+      var m = eng.VALUE_META[v];
+      return CN[i] + '位摇得 ' + v + '（' + m.desc + '，' + m.name + (m.moving ? '，会变）' : '，不变）');
+    }).join('；');
+    var moved = data.movingIdx.map(function (i) { return refLabel({ from: 'primary', kind: 'line', idx: i }, data) + '（第' + (i + 1) + '画）'; }).join('、');
+    var rows = [
+      ['0 处', '读本卦的卦辞'],
+      ['1 处', '读本卦里会变的那一处的爻辞'],
+      ['2 处', '读本卦里会变的两处爻辞，以靠上的一处为主'],
+      ['3 处', '读本卦卦辞和变卦卦辞，以本卦为主'],
+      ['4 处', '读变卦里没变的两处爻辞，以靠下的一处为主'],
+      ['5 处', '读变卦里唯一没变的那一处爻辞'],
+      ['6 处', '乾卦读「用九」，坤卦读「用六」，其余各卦读变卦的卦辞']
+    ];
+    var table = '<table class="fold-table"><thead><tr><th>会变的地方</th><th>读哪一句</th></tr></thead><tbody>' +
+      rows.map(function (r) {
+        return '<tr' + (r[0].charAt(0) === String(n) ? ' class="on"' : '') + '><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>';
+      }).join('') + '</tbody></table>';
+    return '<details class="fold cast-fold"><summary>这一卦是怎么来的，这次为什么读这几句</summary>' +
+      '<p><b>六次怎么排成一卦。</b>每一次摇出的三个面换算成一个数：三背是 9，两背一字是 8，一背两字是 7，三字是 6。奇数 7、9 画成一条实线（阳），偶数 6、8 画成中间断开的线（阴）；第一次在最下面，往上依次排六次，就是本卦。' +
+      '你这次六次从下往上是：' + vals + '。</p>' +
+      '<p><b>什么叫会变。</b>9 叫老阳，6 叫老阴，古人认为事物到了极处就会转向反面，所以这两处会翻：阳变阴、阴变阳；7 和 8 不翻。把会变的几处翻过来，得到的就是变卦。</p>' +
+      '<p><b>读哪几句，是按会变的地方有几处定的。</b>下表是朱熹《易学启蒙》所记的通行占法，本工具照此取用，结果页的「卦文」和「卦文解读」只列对得上这一次的那几句。</p>' +
+      table +
+      '<p><b>你这一次。</b>' + h.fullName + '摇出 ' + n + ' 处会变' + (moved ? '（' + moved + '）' : '') +
+      (ch ? '，翻过来是「' + ch.fullName + '」。' : '，没有变卦。') + howtoRead(data) + '</p></details>';
+  }
+
+  /* 「就某一类来看」的一句话：按整卦写的，所以只在读整卦卦辞时出现 */
+  function sceneTextOf(h, prefix) {
     var key = state.category || 'no';
     if (key === 'no' || !window.ZG || !ZG.scenesPlain) { return ''; }
     var one = ZG.scenesPlain[h.seq];
     if (!one || !one[key]) { return ''; }
-    return '<p class="read-scene"><span class="read-lead">' + prefix + '就「' + CAT_NAME[key] + '」来看：</span>' +
-      esc(one[key]) + '</p>';
+    return prefix + '就「' + CAT_NAME[key] + '」来看：' + one[key];
+  }
+
+  /* 结果页第四块：这次取用到哪几句原文，就逐句讲哪几句 */
+  function readingHtmlOf(data) {
+    return readingParts(data).map(function (p) {
+      return (p.scene ? '<p class="read-scene">' + esc(p.scene) + '</p>' : '') +
+        readingHtml(p.text, p.lead || '');
+    }).join('');
+  }
+
+  function readingParts(data) {
+    var h = data.primary, ch = data.changed;
+    var n = data.movingIdx.length;
+    var refs = data.plan.refs;
+    var lineRefs = refs.filter(function (r) { return r.kind === 'line'; });
+    var out = [];
+    refs.forEach(function (r) {
+      var hex = r.from === 'primary' ? h : ch;
+      if (!hex) { return; }
+      if (r.kind === 'line') {
+        var lead = '';
+        if (lineRefs.length > 1 || r.from === 'changed') {
+          lead = (r.from === 'changed' ? '变出来的卦 · ' : '') + refLabel(r, data) + '这一处：';
+        }
+        out.push({ lead: lead, text: lineReadingOf(r, hex, data) });
+      } else if (r.kind === 'judgment') {
+        if (r.from === 'primary') {
+          out.push({ scene: sceneTextOf(h, ''), lead: '', text: readingOf(h.seq) });
+        } else {
+          out.push({
+            scene: sceneTextOf(hex, '转到这一卦之后，'),
+            lead: n === 6
+              ? '六处全翻，整个局面翻了个面，读的是变出来的「' + hex.fullName + '」这一卦：'
+              : '事情往后走，会转到「' + hex.fullName + '」这一卦：',
+            text: readingOf(hex.seq)
+          });
+        }
+      } else if (r.kind === 'yong') {
+        out.push({ lead: '', text: yongReadingOf(hex.seq) });
+      }
+    });
+    return out;
+  }
+
+  /* 某一处的详细白话（line-readings-*.js）；没写到的那一处退回一句白话 */
+  function lineReadingOf(r, hex, data) {
+    var t = (window.ZG && ZG.lineReadings && ZG.lineReadings[hex.seq] && ZG.lineReadings[hex.seq][r.idx]) || '';
+    if (t) { return t; }
+    return '这一处说的是：' + refPlain(r, data) + '。宜对着上面这句原文想一想它落在自己处境的哪一段；不宜急着下结论。';
+  }
+
+  function yongReadingOf(seq) {
+    return (window.ZG && ZG.yongReadings && ZG.yongReadings[seq]) || '';
   }
 
   /* 把一条解读拆成「局面 / 宜 / 不宜 / 收尾」四个小段；拆不开就整段照原样 */
@@ -433,18 +513,12 @@
     return r || '这一卦的详细白话还没写到这里，先看下面的原文与易林参考。';
   }
 
-  /* 翻了几处的过渡段 */
-  function transitionOf(seq, n) {
-    var t = (window.ZG && ZG.transitions && ZG.transitions[seq]) || null;
-    if (t && t[n]) { return t[n]; }
-    var tips = ['六次都没翻，这一卦是静的，短期内不必急着推。',
-      '只翻了一处，变化集中在这一点上。',
-      '翻了两处，两头互相牵扯，要一起看。',
-      '翻了三处，已经不是小调整，格局在换。',
-      '翻了大半，原来的架子撑不住了。',
-      '只剩一处没翻，几乎整个局面都在动。',
-      '六处全翻，正反整个颠倒，已不是原来的事。'];
-    return tips[n] || '';
+  /* 读整卦卦辞时，卦图旁配一句总纲；只读某一处时不配，免得被当成这一次的结论 */
+  function gistIfWhole(data) {
+    var whole = data.plan.refs.some(function (r) {
+      return r.from === 'primary' && (r.kind === 'judgment' || r.kind === 'yong');
+    });
+    return whole ? (data.primary.gist || '') : '';
   }
 
   /* 卦文卡：把这次要读的原文按「整卦的话 / 翻的那一处」列出来，不重复、不解释 */
@@ -620,8 +694,10 @@
     parts.push(text('第 ' + h.seq + ' 卦 · ' + h.notation, PAD, 20, '#6b655c', { y: y }));
     y += 40;
     var cat = state.category || 'no';
-    var own = (cat !== 'no' && window.ZG && ZG.scenesPlain && ZG.scenesPlain[h.seq]) ? ZG.scenesPlain[h.seq][cat] : '';
-    wrapText('所问类别：' + CAT_NAME[cat] + (own ? '。就这一类来看：' + own : ''), 19, INNER)
+    var partsRead = readingParts(data);
+    var firstScene = '';
+    partsRead.forEach(function (p) { if (p.scene && !firstScene) { firstScene = p.scene; } });
+    wrapText('所问类别：' + CAT_NAME[cat] + (firstScene ? '。' + firstScene : ''), 19, INNER)
       .forEach(function (ln) {
         parts.push(text(ln, PAD, 19, '#6b655c', { y: y }));
         y += 30;
@@ -651,8 +727,7 @@
     var hexBlockH = 6 * (barH + gap);
 
     var tx = PAD, tw = INNER - 240;
-    var gistLines = wrapText(h.gist, 24, tw);
-    gistLines.forEach(function (ln) {
+    wrapText(gistIfWhole(data), 24, tw).forEach(function (ln) {
       parts.push(text(ln, tx, 24, '#2c2a26', { y: hy + 22 }));
       hy += 38;
     });
@@ -701,34 +776,21 @@
     y += 40;
     parts.push(text('卦文解读', PAD, 20, '#a8823c', { y: y, weight: 600 }));
     y += 32;
-    splitReading(readingOf(h.seq)).forEach(function (para) {
-      wrapText(para, 20, INNER).forEach(function (ln) {
+    partsRead.forEach(function (p) {
+      var sub = splitReading(p.text);
+      var head = p.lead ? p.lead + sub.shift() : sub.shift();
+      wrapText(head, 20, INNER).forEach(function (ln) {
         parts.push(text(ln, PAD, 20, '#3a3630', { y: y }));
         y += 32;
       });
-      y += 8;
+      sub.forEach(function (para) {
+        wrapText(para, 20, INNER).forEach(function (ln) {
+          parts.push(text(ln, PAD, 20, '#3a3630', { y: y }));
+          y += 32;
+        });
+      });
+      y += 10;
     });
-    y -= 2;
-    wrapText(transitionOf(h.seq, data.movingIdx.length), 19, INNER, 'mid')
-      .forEach(function (ln) {
-        parts.push(text(ln, PAD, 19, '#6b655c', { y: y }));
-        y += 30;
-      });
-    if (ch) {
-      y += 8;
-      var chParts = splitReading(readingOf(ch.seq));
-      wrapText('事情往后走，会转到「' + ch.fullName + '」：' + chParts.shift(), 19, INNER)
-        .forEach(function (ln) {
-          parts.push(text(ln, PAD, 19, '#4a463f', { y: y }));
-          y += 30;
-        });
-      chParts.forEach(function (para) {
-        wrapText(para, 19, INNER).forEach(function (ln) {
-          parts.push(text(ln, PAD, 19, '#4a463f', { y: y }));
-          y += 30;
-        });
-      });
-    }
 
     /* 页脚 */
     y += 34;
