@@ -107,7 +107,7 @@
     yilin: null,
     yilinState: 'idle',               // idle | loading | done | fail
     settings: { yilinPlain: true },
-    question: ''
+    category: 'ce'                   // 起卦前选的类别
   };
 
   var LS_KEY = 'tongqian_gua_settings_v1';
@@ -311,17 +311,13 @@
     var data = state.result;
     if (!data || !data.primary) { return; }
     var h = data.primary, ch = data.changed;
-    var s = state.settings;
 
     var html = '';
-
     /* ① 免责声明 */
     html += '<div class="card notice-card"><p class="notice-text">本工具为传统易学文化学习参考，只是古人的象喻思路，<b>不构成人生、投资、医疗决策依据</b>；有实事要定，请依常识、专业意见与实际条件判断。</p></div>';
 
     /* ② 卦图：本卦与变卦 */
-    var q = state.question || '';
-    html += (q ? '<div class="ask-block"><p class="ask-text">你问的事：' + esc(q) + '</p></div>' : '') +
-      '<div class="card result-head">' +
+    html += '<div class="card result-head">' +
       '<div class="hex-col"><div id="hex-primary"></div></div>' +
       '<div class="head-body">' +
       '<p class="hex-name">' + esc(h.fullName) + '</p>' +
@@ -339,10 +335,12 @@
 
     /* ④ 卦文解读：详细白话，通用、留余地 */
     html += '<div class="card read-card"><p class="sec-title">卦文解读</p>' +
+      sceneLine(h, '') +
       readingHtml(readingOf(h.seq), '') +
       '<p class="read-body read-mid">' + esc(transitionOf(h.seq, data.movingIdx.length)) + '</p>' +
       (ch ? readingHtml(readingOf(ch.seq),
-        '事情往后走，会转到「' + esc(ch.fullName) + '」这一卦：') : '') +
+        '事情往后走，会转到「' + esc(ch.fullName) + '」这一卦：') +
+        sceneLine(ch, '转到这一卦之后，') : '') +
       '</div>';
 
     /* ⑤ 焦氏易林 */
@@ -377,6 +375,18 @@
     return (data.plan.refs.length && data.plan.refs[0].kind === 'yong')
       ? '六处全翻，按古法读「' + refLabel(data.plan.refs[0], data) + '」。'
       : '六处全翻，读变出来的卦整卦的话。';
+  }
+
+  var CAT_NAME = { ce: '事业', we: '财运', lo: '感情', ho: '家宅', he: '健康', ch: '抉择', no: '不分类别' };
+
+  /* 「就某一类来看」：取这一卦在所选类别下的一句话 */
+  function sceneLine(h, prefix) {
+    var key = state.category || 'no';
+    if (key === 'no' || !window.ZG || !ZG.scenesPlain) { return ''; }
+    var one = ZG.scenesPlain[h.seq];
+    if (!one || !one[key]) { return ''; }
+    return '<p class="read-scene"><span class="read-lead">' + prefix + '就「' + CAT_NAME[key] + '」来看：</span>' +
+      esc(one[key]) + '</p>';
   }
 
   /* 把一条解读拆成「局面 / 宜 / 不宜 / 收尾」四个小段；拆不开就整段照原样 */
@@ -493,11 +503,20 @@
       box.innerHTML = '<div class="yl-head">焦氏易林 · ' + esc(title) + '</div>' +
         (text
           ? '<p class="yl-text">' + esc(text) + '</p>' +
-            (showPt ? '<p class="yl-plain">白话大意：' + esc(pt) + '</p>' : '') +
+            (showPt ? '<p class="yl-plain">白话场景：' + esc(pt) + '</p>' : '') +
+            yilinSenseHtml(text) +
             '<div class="yl-note" id="yl-note"></div>' +
             '<p class="yl-src">林辞以《焦氏易林》校定文本为主，与尚秉和《焦氏易林注》点校本、道藏本、《图解焦氏易林》互校；白话出《图解焦氏易林》提要，机器整理，仅供理解。下面的尚注取自常秉义点校《焦氏易林注》扫描本，逐条转录、未经人工校字，个别字形可能有识别之误，读时以文义为准。易林与《周易》是两个系统，只作旁证，不参与主断。</p>'
           : '<p class="yl-empty">这一条林辞底本缺失，暂未收录，暂以尚秉和注所据文本相参。</p>');
       loadNote(seqA, seqB);
+    }
+
+    function yilinSenseHtml(text) {
+      var tip = (window.ZG && ZG.yilinSense) ? ZG.yilinSense(text, state.category || 'no') : '';
+      if (!tip) { return ''; }
+      var label = (state.category && state.category !== 'no') ? '通俗参考（' + CAT_NAME[state.category] + '）：' : '通俗参考：';
+      return '<p class="yl-sense">' + label + esc(tip) + '</p>' +
+        '<p class="yl-foot">焦氏易林为汉代寓言式占辞，多用故事意象表达启示，没有唯一标准答案，仅作参考。</p>';
     }
 
     /* 尚秉和《焦氏易林注》：按本卦懒加载，默认折叠 */
@@ -598,13 +617,14 @@
     y += 30;
     parts.push(text('第 ' + h.seq + ' 卦 · ' + h.notation, PAD, 20, '#6b655c', { y: y }));
     y += 40;
-    if (state.question) {
-      wrapText('所问：' + state.question, 19, INNER).forEach(function (ln) {
+    var cat = state.category || 'no';
+    var own = (cat !== 'no' && window.ZG && ZG.scenesPlain && ZG.scenesPlain[h.seq]) ? ZG.scenesPlain[h.seq][cat] : '';
+    wrapText('所问类别：' + CAT_NAME[cat] + (own ? '。就这一类来看：' + own : ''), 19, INNER)
+      .forEach(function (ln) {
         parts.push(text(ln, PAD, 19, '#6b655c', { y: y }));
         y += 30;
       });
-      y += 10;
-    }
+    y += 6;
 
     /* 卦图（右侧） */
     var hy = y;
@@ -776,9 +796,6 @@
     state.values = [];
     state.coins = ['none', 'none', 'none'];
     state.result = null;
-    state.question = '';
-    var inp = $('#ask-input');
-    if (inp) { inp.value = ''; }
     renderCoins();
     renderCastHex();
     switchScreen('start');
@@ -846,9 +863,21 @@
     });
     $('#btn-undo-cast').addEventListener('click', undoCast);
     $('#btn-undo').addEventListener('click', undoCast);
-    $('#ask-input').addEventListener('input', function () {
-      state.question = this.value.trim();
+    /* 类别：只选一个，默认「事业」 */
+    function paintCats() {
+      $$('#cat-row .cat-chip').forEach(function (b) {
+        var on = b.getAttribute('data-cat') === state.category;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-checked', on ? 'true' : 'false');
+      });
+    }
+    $$('#cat-row .cat-chip').forEach(function (b) {
+      b.addEventListener('click', function () {
+        state.category = b.getAttribute('data-cat');
+        paintCats();
+      });
     });
+    paintCats();
 
     /* 首次使用须知：看没看过记在本地，之后直接进首页 */
     function markGuideSeen() {
@@ -890,8 +919,9 @@
           var pMap = state.yilin._plain || {};
           var box = $('#yilin-box');
           var kids = box.querySelector('.yl-plain');
-          if (ylPlainEl.checked && pMap[kk] && !kids) {
-            box.insertAdjacentHTML('beforeend', '<p class="yl-plain">白话大意：' + esc(pMap[kk]) + '</p>');
+          var origin = box.querySelector('.yl-text');
+          if (ylPlainEl.checked && pMap[kk] && !kids && origin) {
+            origin.insertAdjacentHTML('afterend', '<p class="yl-plain">白话场景：' + esc(pMap[kk]) + '</p>');
           } else if (!ylPlainEl.checked && kids) {
             kids.parentNode.removeChild(kids);
           }
