@@ -429,7 +429,7 @@
         if (lineRefs.length > 1 || r.from === 'changed') {
           lead = (r.from === 'changed' ? '变出来的卦 · ' : '') + refLabel(r, data) + '这一处：';
         }
-        out.push({ lead: lead, text: lineReadingOf(r, hex, data) });
+        out.push({ lead: lead, scene: lineSceneOf(r, hex), text: lineReadingOf(r, hex, data) });
       } else if (r.kind === 'judgment') {
         if (r.from === 'primary') {
           out.push({ scene: sceneTextOf(h, ''), lead: '', text: readingOf(h.seq) });
@@ -447,6 +447,17 @@
       }
     });
     return out;
+  }
+
+  /* 读其中一处时的「就某一类来看」：按这一处的处事方向，取该类别的一句话 */
+  function lineSceneOf(r, hex) {
+    var key = state.category || 'no';
+    var Z = window.ZG;
+    if (key === 'no' || !Z || !Z.LINE_MOODS || !Z.MOOD_TEXT) { return ''; }
+    var moods = Z.LINE_MOODS[hex.seq];
+    var lines = moods && Z.MOOD_TEXT[moods.charAt(r.idx)];
+    if (!lines || !lines[key] || !lines[key].length) { return ''; }
+    return '就「' + CAT_NAME[key] + '」来看：' + lines[key][r.idx % lines[key].length];
   }
 
   /* 某一处的详细白话（line-readings-*.js）；没写到的那一处退回一句白话 */
