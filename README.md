@@ -15,7 +15,7 @@
 
 没有接 LLM，所以不做填空，也不按类别分岔：解读把卦本身讲透，读者自己往情境上对，反而更通用。
 
-六十四卦两句核心文案各有一份文件：`js/data/wording.js` 的 `ZG.gists`（一句总纲）与 `js/data/readings.js` 的 `ZG.readings`（详细白话，每卦 6–8 句、约 200–260 字，讲局面、宜、忌与一句留白，不锁死具体事）；过渡段在 `js/data/transitions.js` 的 `ZG.transitions`（每卦 7 条，对应翻 0—6 处）。`wording-scenes.js` 与 `wording.js` 保留为备用数据，页面已不引用。缺了会回退到 `hexagrams-*.js` 里的原句，不会出现空白。
+六十四卦两句核心文案各有一份文件：`js/data/wording.js` 的 `ZG.gists`（一句总纲）与 `js/data/readings.js` 的 `ZG.readings`（详细白话，每卦 6–8 句、约 160–200 字，讲局面、宜、忌与一句留白，不锁死具体事）；过渡段在 `js/data/transitions.js` 的 `ZG.transitions`（每卦 7 条，对应翻 0—6 处）。`wording-scenes.js` 与 `wording.js` 保留为备用数据，页面已不引用。缺了会回退到 `hexagrams-*.js` 里的原句，不会出现空白。
 
 取用规则仍按朱熹《易学启蒙》的通行占法（静卦看卦辞；一处翻看该爻；三处及以上兼看变卦卦辞），但页面上只呈现「最终要读哪几句原文」，规则本身不写成说明文字，避免读者被术语气到。
 
