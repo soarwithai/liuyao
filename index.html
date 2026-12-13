@@ -28,7 +28,7 @@
         <li><b>找三枚一样的硬币。</b>面值相同就行，一元、五角都可以。约定：有字的一面叫「字」，另一面叫「背」。</li>
         <li><b>把问题问成一句话。</b>只能问一件具体的事，比如「这份工作要不要接」「这次抽签的位子好不好」。别问「我今年运气如何」这种没有落点的，也别一次塞进两件事——问得越具体，读起来越有方向。</li>
         <li><b>合十静心，把这句话默念三遍。</b>三枚硬币扣在掌心，双手合十摇动，心里只想着这一件事，念的就是刚才定下的那句，别临时改词、别顺手加问。<b>一事一卦，一问一卦。</b></li>
-        <li><b>掷六次，一次记一遍。</b>每次把三枚掷在桌上，照实点亮「字 / 背」，再点「记下这一次」。第一次是最下面一位，依次往上叠，共六次。</li>
+        <li><b>掷六次，一次记一遍。</b>每次把三枚掷在桌上，照实点亮「字 / 背」（默认三枚都是「背」，是「字」的点一下），对好了再点「记下这一次」。第一次是最下面一位，依次往上叠，共六次。</li>
         <li><b>六次摇完，结果自动出来。</b>结果页从上到下是：卦图、卦文、卦文解读、焦氏易林参考、版本说明。解读会按你选的那一类来说。看解读就够了，想深究再去读卦文原文。</li>
       </ol>
       <p class="howto-note">想要更贴合你自己情形的解释，摇完点「保存结果图」，把图发给豆包等大语言模型，让它结合你的具体情况再解一遍——本工具只讲卦本身的局面与分寸，接不上你那些具体的细节。</p>
@@ -68,7 +68,7 @@
   <section class="screen" id="screen-start">
     <div class="card">
       <p class="sec-title">起卦前，先把问题问清楚</p>
-      <p class="ask-tip">把问题问成一句能判断的话：<b>能不能成、什么时候、值不值</b>。一次只问一件事，比如「这份工作要不要接」；「我今年运气如何」这种问不出答案。</p>
+      <p class="ask-tip">把问题问成一句能判断的话：<b>能不能成、什么时候、值不值</b>。一次只问一件事，比如「这份工作要不要接」，不要问「我今年运气如何」这种空泛的问题。</p>
       <p class="ask-tip"><b>想问的是哪一类？</b>选一个，结果里就按这一类来说；拿不准就选「不分类别」。</p>
       <div class="cat-row" id="cat-row" role="radiogroup" aria-label="想问的类别">
         <button type="button" class="cat-chip" data-cat="ce">事业</button>
@@ -79,7 +79,6 @@
         <button type="button" class="cat-chip" data-cat="ch">抉择</button>
         <button type="button" class="cat-chip" data-cat="no">不分类别</button>
       </div>
-      <p class="ask-tip">你的问题不用写进网页：想得到贴合自己情形的解释，摇完后点「保存结果图」，把图和你想问的事一起发给豆包等大语言模型。</p>
       <p class="ask-tip">合十静心，把这句话默念三遍，再开始摇。</p>
       <p class="ask-tip">这里用的是《周易》经文本身的占法（朱熹《易学启蒙》所记）：成卦之后，按翻了几处去读对应的卦辞或爻辞。它不排卦盘，也不算日子。</p>
     </div>
@@ -95,19 +94,19 @@
   <!-- ============ 一、起卦 ============ -->
   <section class="screen" id="screen-cast">
     <p class="step-label" id="cast-step">第 1 次 · 最下一位</p>
-    <p class="hint">投一次三枚硬币，照实际结果点出每一枚是「字」还是「背」：先点一下，再点一下可以在两者之间切换。<b>三枚都点过，再点「记下这一次」，这一遍才算记进卦里</b>；六次从下往上叠成卦。</p>
+    <p class="hint">投一次三枚硬币，照实际结果点出每一枚是「字」还是「背」：三枚默认都是「背」，哪一枚是「字」就点一下，点错了再点一下切回「背」；对好了再点<b>「记下这一次」</b>，记完再投下一次。六次从下往上叠成卦。</p>
 
     <div class="coins" id="coins">
       <div class="coin-wrap">
-        <button class="coin" type="button" data-face="none">？</button>
+        <button class="coin" type="button" data-face="bei">背</button>
         <span class="coin-tag">一枚</span>
       </div>
       <div class="coin-wrap">
-        <button class="coin" type="button" data-face="none">？</button>
+        <button class="coin" type="button" data-face="bei">背</button>
         <span class="coin-tag">二枚</span>
       </div>
       <div class="coin-wrap">
-        <button class="coin" type="button" data-face="none">？</button>
+        <button class="coin" type="button" data-face="bei">背</button>
         <span class="coin-tag">三枚</span>
       </div>
     </div>
@@ -117,8 +116,7 @@
 
     <div class="cast-actions">
       <button class="btn primary" id="btn-confirm" type="button">记下这一次</button>
-      <button class="btn ghost" id="btn-clear" type="button">清空重选</button>
-      <button class="btn ghost" id="btn-undo-cast" type="button">改上一次</button>
+      <button class="btn ghost" id="btn-clear" type="button">重置为三背</button>
     </div>
 
     <div class="hex-preview">
@@ -151,7 +149,6 @@
     <div id="result-body"></div>
     <div class="result-actions">
       <button class="btn primary" id="btn-save" type="button">保存结果图</button>
-      <button class="btn ghost" id="btn-undo" type="button">改上一次</button>
       <button class="btn ghost" id="btn-restart" type="button">重新起卦</button>
     </div>
     <p class="howto-note">想得到贴合自己这件事的解释，可点「保存结果图」，把图和你要问的事一起发给豆包等大语言模型。</p>

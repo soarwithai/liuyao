@@ -101,7 +101,7 @@
   /* ---------------- 状态 ---------------- */
   var state = {
     values: [],                       // 已记录的六个数，自下而上
-    coins: ['none', 'none', 'none'],   // 这一次三枚的结果：none 未选 | bei 背 | zi 字
+    coins: ['bei', 'bei', 'bei'],   // 这一次三枚的结果，默认三枚都是「背」：bei 背 | zi 字
     ask: { a: '', b: '', c: '' },
     result: null,
     yilin: null,
@@ -197,39 +197,30 @@
     coins.forEach(function (btn, i) {
       var f = state.coins[i];
       btn.setAttribute('data-face', f);
-      btn.textContent = f === 'bei' ? '背' : f === 'zi' ? '字' : '？';
+      btn.textContent = f === 'zi' ? '字' : '背';
     });
     renderPreview();
   }
 
-  function coinsReady() {
-    return state.coins.every(function (f) { return f === 'bei' || f === 'zi'; });
-  }
-
   function renderPreview() {
-    var ready = coinsReady();
-    $('#btn-confirm').disabled = !ready || state.values.length >= 6;
-    if (!ready) {
-      $('#cast-preview').innerHTML = '<span class="pv-wait">三枚硬币各点一下，选「字」或「背」</span>';
-    } else {
-      var v = eng.valueFromFaces(state.coins);
+    $('#btn-confirm').disabled = state.values.length >= 6;
+    var v = eng.valueFromFaces(state.coins);
     var meta = eng.VALUE_META[v];
     var backs = state.coins.filter(function (f) { return f === 'bei'; }).length;
     var words = backs === 3 ? '三背' : backs === 2 ? '两背一字' : backs === 1 ? '一背两字' : '三字';
     var html = words + ' → <b>' + meta.name + ' ' + v + '</b>';
     if (meta.moving) { html += ' <span class="mv">会变 ' + (v === 9 ? '○' : '×') + '</span>'; }
-      html += qmark(meta.name);
-      $('#cast-preview').innerHTML = html;
-    }
+    html += qmark(meta.name);
+    $('#cast-preview').innerHTML = html;
 
     var step = Math.min(state.values.length + 1, 6);
     $('#cast-step').textContent = '第 ' + step + ' 次 · ' + POS_WHERE[step - 1];
   }
 
   function commitCast() {
-    if (state.values.length >= 6 || !coinsReady()) { return; }
+    if (state.values.length >= 6) { return; }
     state.values.push(eng.valueFromFaces(state.coins));
-    state.coins = ['none', 'none', 'none'];
+    state.coins = ['bei', 'bei', 'bei'];
     renderCoins();
     renderCastHex();
 
@@ -812,22 +803,11 @@
 
   function resetAll() {
     state.values = [];
-    state.coins = ['none', 'none', 'none'];
+    state.coins = ['bei', 'bei', 'bei'];
     state.result = null;
     renderCoins();
     renderCastHex();
     switchScreen('start');
-    window.scrollTo(0, 0);
-  }
-
-  /* 撤回最后一次记录，回去重摇 */
-  function undoCast() {
-    if (!state.values.length) { return; }
-    state.values.pop();
-    state.result = null;
-    renderCoins();
-    renderCastHex();
-    switchScreen('cast');
     window.scrollTo(0, 0);
   }
 
@@ -863,7 +843,7 @@
     renderCoins();
     renderCastHex();
 
-    /* 硬币点击：字 ⇄ 背 */
+    /* 硬币点击：默认「背」，点一下变「字」，再点切回「背」 */
     $$('#coins .coin').forEach(function (btn, i) {
       btn.addEventListener('click', function () {
         state.coins[i] = state.coins[i] === 'bei' ? 'zi' : 'bei';   // 未选 → 背 → 字 → 背
@@ -876,11 +856,9 @@
     $('#btn-confirm').addEventListener('click', commitCast);
 
     $('#btn-clear').addEventListener('click', function () {
-      state.coins = ['none', 'none', 'none'];
+      state.coins = ['bei', 'bei', 'bei'];
       renderCoins();
     });
-    $('#btn-undo-cast').addEventListener('click', undoCast);
-    $('#btn-undo').addEventListener('click', undoCast);
     /* 类别：只选一个，默认「事业」 */
     function paintCats() {
       $$('#cat-row .cat-chip').forEach(function (b) {
