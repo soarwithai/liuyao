@@ -7,6 +7,7 @@
 
   var HEX_BY_BITS = {};   // '101010' -> 卦对象
   var HEX_BY_SEQ = {};    // 1 -> 卦对象
+  var TRIGRAM_BY_BITS = {};  // '111' -> 经卦名
 
   function bitsKey(bits) { return bits.join(''); }
 
@@ -14,6 +15,10 @@
   function buildIndex() {
     HEX_BY_BITS = {};
     HEX_BY_SEQ = {};
+    TRIGRAM_BY_BITS = {};
+    Object.keys(ZG.TRIGRAMS).forEach(function (name) {
+      TRIGRAM_BY_BITS[ZG.TRIGRAMS[name].join('')] = name;
+    });
     (ZG.hexagrams || []).forEach(function (h) {
       var lower = ZG.TRIGRAMS[h.lower];
       var upper = ZG.TRIGRAMS[h.upper];
@@ -182,6 +187,96 @@
     };
   }
 
+  /* 经卦反查：三画数组 → 经卦名 */
+  function trigramByBits(arr3) { return TRIGRAM_BY_BITS[arr3.join('')] || null; }
+
+  /* 互卦：下互取第 2、3、4 爻（索引 1,2,3），上互取第 3、4、5 爻（索引 2,3,4） */
+  function nuclearOf(bits) {
+    return {
+      lower: trigramByBits([bits[1], bits[2], bits[3]]),
+      upper: trigramByBits([bits[2], bits[3], bits[4]])
+    };
+  }
+
+  /* 梅花体用：动爻所在经卦为用、不动经卦为体，再以五行生克断。
+     返回结构化结果与结合类别的完整文字。 */
+  var REL_VERDICT = {
+    same: { level: '吉', title: '体用比和', base: '体卦与用卦同属一行、同气相求，事情顺势，自己与所问的事在一个节奏上，不必硬来，顺势而为就稳。' },
+    shengMe: { level: '吉', title: '用来生体', base: '用卦来生体卦，是所问的事、外部的力量反过来助你，省力而容易得，宜借这股生扶把事接住。' },
+    keMe: { level: '凶', title: '用来克体', base: '用卦来克体卦，是事情压到自己头上，阻力与压力都重，此时不宜硬顶，宜守、宜避、宜先退一步保全。' },
+    sheng: { level: '偏耗', title: '体去生用', base: '体卦去生用卦，是自己反过来耗力去滋养这件事，付出多、回报慢，容易泄气，不宜再加大投入，先守住本。' },
+    ke: { level: '先难后易', title: '体去克用', base: '体卦去克用卦，是自己主动去制住这件事，能成，但要费力、要自己扛，属于劳而可得，宜主动而有步骤地推进。' }
+  };
+
+  function meihuaAnalyze(data, category) {
+    var h = data.primary, ch = data.changed;
+    var hu = nuclearOf(h.bits);
+    var n = data.movingIdx.length;
+    var lowerMoves = 0, upperMoves = 0;
+    data.movingIdx.forEach(function (i) { if (i < 3) { lowerMoves++; } else { upperMoves++; } });
+
+    var ti = null, yong = null, special = '';
+
+    if (n === 0) {
+      special = 'still';
+      ti = h.lower;            // 静卦无“用”，以本卦体用比和论
+    } else if (n === 6) {
+      special = 'all';
+      ti = null; yong = null;  // 全动看变卦
+    } else if (lowerMoves > 0 && upperMoves > 0) {
+      if (lowerMoves === upperMoves) {
+        special = 'mixed';     // 上下动爻相等，体用互见
+      } else if (lowerMoves > upperMoves) {
+        yong = h.lower; ti = h.upper;
+      } else {
+        yong = h.upper; ti = h.lower;
+      }
+    } else if (lowerMoves > 0) {
+      yong = h.lower; ti = h.upper;
+    } else {
+      yong = h.upper; ti = h.lower;
+    }
+
+    var label = (ZG.CAT_META && ZG.CAT_META[category]) ? ZG.CAT_META[category].label : '';
+    var out = { hu: hu, ti: ti, yong: yong, special: special };
+
+    if (special === 'still') {
+      out.tiWx = ZG.TRIGRAM_WUXING[ti];
+      out.verdict = '平稳';
+      out.title = '静卦 · 体用比和';
+      out.text = '六次一处都没翻，梅花法里是静卦，没有动爻就没有“用”，以本卦自身体用比和论，主平稳。就' +
+        (label ? '「' + label + '」这件事' : '这件事') + '来说，局面按本卦的节奏走，宜静不宜躁，照大象传那句自处即可。';
+      return out;
+    }
+
+    if (special === 'all') {
+      out.verdict = '看变卦';
+      out.title = '体用全变 · 以变卦为用';
+      out.text = '六处全翻，体与用一起变了，梅花法以变出来的「' + ch.fullName + '」为用、看最终落点。就' +
+        (label ? '「' + label + '」这件事' : '这件事') + '来说，局面整个翻新，宜以变卦的卦象与五行生克为主，本卦只作前因。';
+      if (ch) { out.yong = ch.upper; out.ti = ch.lower; out.yongWx = ZG.TRIGRAM_WUXING[ch.upper]; out.tiWx = ZG.TRIGRAM_WUXING[ch.lower]; }
+      return out;
+    }
+
+    if (special === 'mixed') {
+      out.verdict = '反复';
+      out.title = '体用互见 · 主客难分';
+      out.text = '上下两卦都有翻、且处数相当，梅花法叫体用互见，主客之势一时难分，事情多反复。就' +
+        (label ? '「' + label + '」这件事' : '这件事') + '来说，不宜单凭一象下结论，先以本卦的卦德立定自己，再看变卦的走向，把两边的话都听进去。';
+      return out;
+    }
+
+    var tiWx = ZG.TRIGRAM_WUXING[ti];
+    var yongWx = ZG.TRIGRAM_WUXING[yong];
+    var rel = ZG.wuxingRelation(tiWx, yongWx);
+    var v = REL_VERDICT[rel];
+    out.tiWx = tiWx; out.yongWx = yongWx; out.relation = rel;
+    out.verdict = v.level; out.title = v.title;
+    out.text = '体卦是' + ti + '（' + tiWx + '），用卦是' + yong + '（' + yongWx + '），' + v.base +
+      '就' + (label ? '「' + label + '」这件事' : '这件事') + '而言，这一卦的体用走向是「' + v.title + '」。';
+    return out;
+  }
+
   ZG.engine = {
     buildIndex: buildIndex,
     analyze: analyze,
@@ -189,6 +284,9 @@
     lineName: lineName,
     hexByBits: hexByBits,
     hexBySeq: hexBySeq,
+    trigramByBits: trigramByBits,
+    nuclearOf: nuclearOf,
+    meihuaAnalyze: meihuaAnalyze,
     VALUE_META: VALUE_META
   };
 })();

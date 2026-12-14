@@ -927,6 +927,34 @@ details.fold p { margin: 10px 0 0; font-size: 14px; line-height: 1.9; color: #3d
   font-size: 14px; line-height: 1.9; color: var(--ink-soft);
 }
 
+/* 多流派对照（折叠） */
+.school-fold {
+  margin: 4px 0 14px; padding: 12px 14px;
+  border: 1px solid var(--line); border-radius: 10px; background: #fbf7ee;
+}
+.school-fold > summary {
+  cursor: pointer; font-size: 13.5px; letter-spacing: 1px;
+  color: var(--gold); list-style: none; user-select: none;
+}
+.school-fold > summary::-webkit-details-marker { display: none; }
+.school-fold > summary::before { content: '▸ '; }
+.school-fold[open] > summary::before { content: '▾ '; }
+.school-item { margin: 10px 0 0; font-size: 13.5px; line-height: 1.95; color: #4c463c; }
+.school-name {
+  display: inline-block; margin-right: 8px; padding: 1px 8px;
+  border-radius: 20px; background: rgba(168, 130, 60, .14);
+  color: var(--gold); font-size: 12px; white-space: nowrap;
+}
+.school-note { margin: 12px 0 0; font-size: 12px; line-height: 1.8; color: var(--ink-soft); }
+
+/* 健康类统一就医提醒 */
+.medical-note {
+  margin: 14px 0 4px; padding: 10px 14px;
+  border-left: 3px solid var(--gold); border-radius: 0 8px 8px 0;
+  background: rgba(168, 130, 60, .08);
+  font-size: 13px; line-height: 1.9; color: #6a5a3c;
+}
+
 /* 尚秉和注（折叠） */
 .yl-note { margin: 12px 0 0; }
 .yl-note-det { border-top: 1px dashed #e3ddd0; padding-top: 10px; }

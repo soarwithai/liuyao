@@ -408,8 +408,9 @@
     return prefix + '就「' + CAT_NAME[key] + '」来看：' + one[key];
   }
 
-  /* 结果页第四块：这次取用到哪几句原文，就逐句讲哪几句 */
+  /* 结果页第四块：选了类别走分类专属解读，否则走通用版 */
   function readingHtmlOf(data) {
+    if (catFullyReady(data)) { return catReadingHtml(data); }
     return readingParts(data).map(function (p) {
       return (p.scene ? '<p class="read-scene">' + esc(p.scene) + '</p>' : '') +
         readingHtml(p.text, p.lead || '');
@@ -535,6 +536,110 @@
       return '<p class="' + (cls[Math.min(i, 3)]) + '">' + (i === 0 && lead ? '<span class="read-lead">' + lead + '</span>' : '') +
         esc(p) + '</p>';
     }).join('');
+  }
+
+  /* ---------------- 分类专属解读（选了类别时，每段都围绕该类别） ---------------- */
+  function catReady(cat, seq) {
+    return (window.ZG && ZG.CAT && ZG.CAT[cat] && ZG.CAT[cat][seq]) || null;
+  }
+
+  /* 分类解读的统一渲染单元，页面 HTML 与保存结果图共用 */
+  function catReadingParts(data) {
+    var cat = state.category || 'no';
+    var meihua = eng.meihuaAnalyze(data, cat);
+    var lineRefs = data.plan.refs.filter(function (r) { return r.kind === 'line'; });
+    var out = [];
+    var schoolShown = {};
+    data.plan.refs.forEach(function (r) {
+      var hex = r.from === 'primary' ? data.primary : data.changed;
+      if (!hex) { return; }
+      var block = catReady(cat, hex.seq);
+      if (!block) { return; }
+
+      if (r.kind === 'line') {
+        var one = block.l[r.idx];
+        var lead = '';
+        if (lineRefs.length > 1 || r.from === 'changed') {
+          lead = (r.from === 'changed' ? '变出来的卦 · ' : '') + refLabel(r, data) + '这一处：';
+        }
+        out.push({ kind: 'line', lead: lead, scene: one.t, text: one.p, schools: [] });
+      } else {
+        var lead2 = '';
+        if (r.kind === 'yong') {
+          lead2 = (hex.seq === 1 ? '用九' : '用六') + '这一段：';
+        } else if (r.from === 'changed') {
+          lead2 = (data.movingIdx.length === 6
+            ? '六处全翻，整个局面翻了个面，读变出来的「'
+            : '事情往后走，会转到「') + hex.fullName + '」这一卦：';
+        }
+        out.push({
+          kind: r.kind, lead: lead2, scene: '', text: block.j.p,
+          schools: [
+            { name: '义理 · 程朱', text: block.j.li },
+            { name: '象数 · 卦象', text: block.j.x },
+            { name: '纳甲 · 用神', text: block.j.n },
+            { name: '梅花 · 体用（' + meihua.verdict + '）', text: meihua.text }
+          ]
+        });
+        schoolShown[r.from + '|' + hex.seq] = 1;
+      }
+    });
+
+    /* 读爻的场景，逐爻之外再补这一卦整卦的四流派（每卦只补一次，已有整卦块的不重复） */
+    var added = {};
+    data.plan.refs.forEach(function (r) {
+      if (r.kind !== 'line') { return; }
+      var hex = r.from === 'primary' ? data.primary : data.changed;
+      if (!hex) { return; }
+      var key = r.from + '|' + hex.seq;
+      if (schoolShown[key] || added[key]) { return; }
+      added[key] = 1;
+      var block2 = catReady(cat, hex.seq);
+      if (!block2) { return; }
+      out.push({
+        kind: 'schools', lead: '', scene: '',
+        text: '这一处落在「' + hex.fullName + '」里，把这一卦的整体也换个流派看一看。',
+        schools: [
+          { name: '义理 · 程朱', text: block2.j.li },
+          { name: '象数 · 卦象', text: block2.j.x },
+          { name: '纳甲 · 用神', text: block2.j.n },
+          { name: '梅花 · 体用（' + meihua.verdict + '）', text: meihua.text }
+        ]
+      });
+    });
+    return out;
+  }
+
+  /* 这次取用到的每一卦，是否都已写有分类专属内容；缺了就回退通用版，避免空白 */
+  function catFullyReady(data) {
+    var cat = state.category;
+    if (!cat || cat === 'no' || !(window.ZG && ZG.CAT && ZG.CAT[cat])) { return false; }
+    return data.plan.refs.every(function (r) {
+      var hex = r.from === 'primary' ? data.primary : data.changed;
+      return !!catReady(cat, hex.seq);
+    });
+  }
+
+  function catReadingHtml(data) {
+    var html = catReadingParts(data).map(function (p) {
+      var h = '';
+      if (p.scene) {
+        h += '<p class="read-scene">就「' + CAT_NAME[state.category] + '」来看：' + esc(p.scene) + '</p>';
+      }
+      h += readingHtml(p.text, p.lead);
+      if (p.schools.length) {
+        h += '<details class="school-fold"><summary>换个流派怎么看（义理 · 象数 · 纳甲 · 梅花）</summary>' +
+          p.schools.map(function (s) {
+            return '<p class="school-item"><span class="school-name">' + esc(s.name) + '</span>' + esc(s.text) + '</p>';
+          }).join('') +
+          '<p class="school-note">四派是不同的读法，不是四个结论；本工具不排卦盘、不算日子，纳甲只给取用纲领，梅花体用按本次动爻真实计算。</p></details>';
+      }
+      return h;
+    }).join('');
+    if (state.category === 'he') {
+      html += '<p class="medical-note">再提醒一句：卦象只提示往哪个方向调养、该留意什么，不能替代看病。身体持续不舒服，请到正规医院找医生面诊。</p>';
+    }
+    return html;
   }
 
   /* 六十四卦详细白话 */
@@ -745,7 +850,8 @@
     parts.push(text('第 ' + h.seq + ' 卦 · ' + h.notation, PAD, 20, '#6b655c', { y: y }));
     y += 40;
     var cat = state.category || 'no';
-    var partsRead = readingParts(data);
+    var isCat = catFullyReady(data);
+    var partsRead = isCat ? catReadingParts(data) : readingParts(data);
     var firstScene = '';
     partsRead.forEach(function (p) { if (p.scene && !firstScene) { firstScene = p.scene; } });
     wrapText('所问类别：' + CAT_NAME[cat] + (firstScene ? '。' + firstScene : ''), 19, INNER)
@@ -828,6 +934,13 @@
     parts.push(text('卦文解读', PAD, 20, '#a8823c', { y: y, weight: 600 }));
     y += 32;
     partsRead.forEach(function (p) {
+      if (p.scene) {
+        var sl = isCat ? ('就「' + CAT_NAME[cat] + '」来看：' + p.scene) : p.scene;
+        wrapText(sl, 20, INNER).forEach(function (ln) {
+          parts.push(text(ln, PAD, 20, '#6b655c', { y: y }));
+          y += 30;
+        });
+      }
       var sub = splitReading(p.text);
       var head = p.lead ? p.lead + sub.shift() : sub.shift();
       wrapText(head, 20, INNER).forEach(function (ln) {
@@ -840,8 +953,41 @@
           y += 32;
         });
       });
+
+      /* 流派（SVG 无折叠，平铺为小字；保存图与页面内容一致） */
+      if (p.schools && p.schools.length) {
+        y += 8;
+        wrapText('换个流派怎么看（义理 · 象数 · 纳甲 · 梅花）', 16, INNER).forEach(function (ln) {
+          parts.push(text(ln, PAD, 16, '#a8823c', { y: y, weight: 600 }));
+          y += 26;
+        });
+        p.schools.forEach(function (s) {
+          wrapText(s.name, 16, INNER).forEach(function (ln) {
+            parts.push(text(ln, PAD, 16, '#7a5d2e', { y: y, weight: 600 }));
+            y += 26;
+          });
+          wrapText(s.text, 15, INNER).forEach(function (ln) {
+            parts.push(text(ln, PAD, 15, '#6f6960', { y: y }));
+            y += 25;
+          });
+          y += 4;
+        });
+        wrapText('四派是不同读法，不是四个结论；本工具不排盘、不算日子，纳甲只给取用纲领，梅花体用按本次动爻真实计算。', 14, INNER).forEach(function (ln) {
+          parts.push(text(ln, PAD, 14, '#9a938a', { y: y }));
+          y += 22;
+        });
+      }
       y += 10;
     });
+
+    /* 健康类统一就医提醒（与页面一致） */
+    if (cat === 'he') {
+      y += 10;
+      wrapText('再提醒一句：卦象只提示调养方向，不能替代看病；身体持续不舒服，请到正规医院找医生面诊。', 14, INNER).forEach(function (ln) {
+        parts.push(text(ln, PAD, 14, '#9a938a', { y: y }));
+        y += 22;
+      });
+    }
 
     /* 页脚 */
     y += 34;
