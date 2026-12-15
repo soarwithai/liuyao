@@ -82,22 +82,32 @@
       <p class="ask-tip">合十静心，把你想问的问题默念三遍，再选下面的方法起卦。</p>
     </div>
 
-    <p class="sec-title">选一种起卦方法（点进去看使用说明）</p>
-    <button class="card method-card" id="entry-tq" type="button" data-method="tq">
-      <span class="method-name">铜钱卦</span>
-      <span class="method-desc">三枚硬币，每掷一次点出字与背，六次成卦。最简便，随时随地能起。</span>
-      <span class="method-go">查看说明 →</span>
-    </button>
-    <button class="card method-card" id="entry-dy" type="button" data-method="dy">
-      <span class="method-name">大衍卦</span>
-      <span class="method-desc">五十根竹签或小棍，每爻三变得一个数，六次成卦。最古老庄重，仪式感强。</span>
-      <span class="method-go">查看说明 →</span>
-    </button>
-    <button class="card method-card learn-entry" id="entry-learn" type="button">
-      <span class="method-name">易经学习</span>
-      <span class="method-desc">不占卦也能读易经：从阴阳、八卦入门，到自强、谦德、中正的人生哲理与修养。</span>
-      <span class="method-go">进入学习 →</span>
-    </button>
+    <p class="sec-title">选一种起卦方法</p>
+    <div class="method-list">
+      <div class="method-row">
+        <div class="method-info">
+          <span class="method-name">铜钱卦</span>
+          <span class="method-desc">三枚硬币，每掷一次点出字与背，六次成卦。最简便，随时随地能起。</span>
+        </div>
+        <button class="method-go-btn" id="entry-tq" type="button">查看说明 →</button>
+      </div>
+      <div class="method-row">
+        <div class="method-info">
+          <span class="method-name">大衍卦</span>
+          <span class="method-desc">五十根竹签或小棍，每爻三变得一个数，六次成卦。最古老庄重，仪式感强。</span>
+        </div>
+        <button class="method-go-btn" id="entry-dy" type="button">查看说明 →</button>
+      </div>
+    </div>
+
+    <div class="learn-standalone">
+      <p class="learn-standalone-label">不占卦，也可以先学易经</p>
+      <button class="learn-standalone-btn" id="entry-learn" type="button">
+        <span class="learn-standalone-name">易经学习</span>
+        <span class="learn-standalone-desc">入门讲阴阳、八卦；进阶讲自强、谦德、中正等人生哲理与修养。</span>
+        <span class="learn-standalone-go">进入学习 →</span>
+      </button>
+    </div>
 
     <p class="switch-line"><button class="link-btn" id="btn-open-guide" type="button">完整使用说明（第一次用可以看看）</button></p>
     <p class="visits" id="visits" hidden>本站累计访问 <b>—</b> 次</p>
