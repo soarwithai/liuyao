@@ -4,18 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f7f4ed">
-<meta name="description" content="铜钱卦学习工具，用《周易》古占法：摇三枚硬币六次成卦，自动换算六七八九，按朱熹《易学启蒙》通行占法取用，附卦辞、爻辞及白话、卦文解读与焦氏易林参考。">
-<title>铜钱卦 · 周易古占法</title>
+<meta name="description" content="周易占卜法学习工具，含铜钱卦与大衍卦两种《周易》古占法：铜钱摇三枚硬币六次成卦，大衍揲蓍三变成一爻、六次成卦，自动换算六七八九，按朱熹《易学启蒙》通行占法取用，附卦辞、爻辞及白话、分类白话解读、多流派解法与焦氏易林参考。">
+<title>周易占卜法 · 铜钱卦与大衍卦</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%232c2a26'/%3E%3Crect x='14' y='20' width='36' height='6' rx='2' fill='%23f7f4ed'/%3E%3Crect x='14' y='32' width='15' height='6' rx='2' fill='%23f7f4ed'/%3E%3Crect x='35' y='32' width='15' height='6' rx='2' fill='%23f7f4ed'/%3E%3Crect x='14' y='44' width='36' height='6' rx='2' fill='%23b03a2e'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
 <header class="topbar">
-  <h1>铜钱卦<small>周易古占法 · 三枚硬币，六次成卦</small></h1>
-  <div class="topbar-actions">
-    <button class="icon-btn" id="btn-settings" type="button" aria-label="设置">⚙</button>
-  </div>
+  <h1>周易占卜法</h1>
 </header>
 
 <main>
@@ -25,36 +22,36 @@
     <div class="card howto-card">
       <p class="sec-title">第一次用，先花两分钟看看</p>
       <ol class="howto-list">
-        <li><b>找三枚一样的硬币。</b>面值相同就行，一元、五角都可以。约定：有字的一面叫「字」，另一面叫「背」。</li>
-        <li><b>把问题问成一句话。</b>只能问一件具体的事，比如「这份工作要不要接」「这次抽签的位子好不好」。别问「我今年运气如何」这种没有落点的，也别一次塞进两件事——问得越具体，读起来越有方向。</li>
-        <li><b>合十静心，把这句话默念三遍。</b>三枚硬币扣在掌心，双手合十摇动，心里只想着这一件事，念的就是刚才定下的那句，别临时改词、别顺手加问。<b>一事一卦，一问一卦。</b></li>
-        <li><b>掷六次，一次记一遍。</b>每次把三枚掷在桌上，照实点亮「字 / 背」（默认三枚都是「背」，是「字」的点一下），对好了再点「记下这一次」。第一次是最下面一位，依次往上叠，共六次。</li>
-        <li><b>六次摇完，结果自动出来。</b>结果页从上到下是：卦图、卦文、卦文解读、焦氏易林参考、版本说明。该读哪几句，按古法由这次有几位会变来定；想弄明白是怎么定的，展开页面最下面的那一栏。</li>
+        <li><b>先备好起卦的工具，两种里选一种。</b>铜钱卦用<b>三枚一样的硬币</b>（一元、五角都行，约定有字的一面叫「字」，另一面叫「背」）；大衍卦用<b>五十根竹签、小棍或筷子</b>（古人用蓍草）。两种方法得到的卦完全一样，只是取数的法子不同。</li>
+        <li><b>把问题问成一句话。</b>只能问一件具体的事，比如「这份工作要不要接」「这笔钱投不投」。别问「我今年运气如何」这种没有落点的，也别一次塞进两件事——问得越具体，读起来越有方向。</li>
+        <li><b>合十静心，把这句话默念三遍。</b>把硬币或竹签扣在掌心，双手合十，心里只想着这一件事，念的就是刚才定下的那句，别临时改词、别顺手加问。<b>一事一卦，一问一卦。</b></li>
+        <li><b>选一种方法，六次成卦。</b>铜钱卦：每掷一次三枚硬币，照实点出「字 / 背」，记下这一次，共六次。大衍卦：每爻做「三变」，按三变后得到的数点 6 / 7 / 8 / 9，记下这一次，共六次。第一次都是最下面一位，依次往上叠。</li>
+        <li><b>六次做完，结果自动出来。</b>结果页从上到下是六张卡片：免责声明、卦图、卦文、卦文解读、焦氏易林参考、版本与白话说明。该读哪几句，按古法由这次有几处会变来定；想弄明白是怎么定的，展开页面最下面的那一栏。</li>
       </ol>
       <p class="howto-note">想要更贴合你自己情形的解释，摇完点「保存结果图」，把图发给豆包等大语言模型，让它结合你的具体情况再解一遍——本工具只讲卦本身的局面与分寸，接不上你那些具体的细节。</p>
-      <p class="howto-note">换算（工具自动算，不用你记）：三背 = 老阳 9，两背一字 = 少阴 8，一背两字 = 少阳 7，三字 = 老阴 6。摇出 9 和 6 的，那一处会翻成相反的一面，于是多出一个「变出来的卦」；摇出 7 和 8 的不翻。</p>
+      <p class="howto-note">两种方法最终都归到四个数（工具自动算，不用你死记）：<b>9 老阳、6 老阴</b>这两处会翻成相反的一面，于是多出一个「变出来的卦」；<b>7 少阳、8 少阴</b>不翻。</p>
     </div>
 
     <div class="card">
       <p class="sec-title">结果页的每一块，出自哪里、该怎么看</p>
       <dl class="src-list">
         <dt>卦图</dt>
-        <dd>本卦（你摇出来的这一卦）和变出来的卦，都在这一块，标着卦名、卦号与上下卦。会翻的那几处，卦画上标 ○（老阳，会变成阴）或 ×（老阴，会变成阳）；翻完就是右边那个变出来的卦。</dd>
+        <dd>本卦（你起出来的这一卦）和变出来的卦，都在这一块，标着卦名、卦号与上下卦。会翻的那几处，卦画上标 ○（老阳，会变成阴）或 ×（老阴，会变成阳）；翻完就是右边那个变出来的卦。</dd>
 
         <dt>卦文</dt>
         <dd>只列这次要读的原文。「整卦的话」是这一卦的卦辞；标着初九、六二这类名目的，是经文对每一处的叫法。这次为什么是这几句，说明放在结果页最下面的折叠栏里。每条原文下面用小一号的字附一句白话，帮你读懂原句。</dd>
 
         <dt>卦文解读</dt>
-        <dd>本工具写的现代汉语解说，只讲上面列出的那几句原文：读的是整卦的卦辞，就把这一卦是什么局面、宜什么、不宜什么讲透；读的是其中一处，就只讲这一处。每一段的最上面都有一句「就某一类来看」，按你起卦前选的类别，把这一句原文的意思落到这一类事上。它讲的是通用的局面与分寸，不替你决定；把你自己的事往这几句话上对一对，能对上的就是该注意的地方。</dd>
+        <dd>本工具写的现代汉语解说，只讲上面列出的那几句原文，并按你起卦前选的类别（事业、财运、感情等）落到这一类事上，所以选了财运，读到的就都是跟钱财、投入、收益相关的说法。它讲的是局面与分寸，不替你决定；把你自己的事往这几句话上对一对，能对上的就是该注意的地方。</dd>
+
+        <dt>多流派解法</dt>
+        <dd>就在「卦文解读」卡片里，有一个「换个流派怎么看」的折叠块，点开是<b>四种主流读法</b>：<b>义理</b>（程颐、朱熹一路，讲卦辞里的道理与分寸）、<b>象数</b>（从卦象、爻位、上下卦关系看局面）、<b>纳甲</b>（世应、六亲、六神那一套，看人与事的关系）、<b>梅花</b>（邵雍《梅花易数》，看体用生克与主客之势）。四派是不同的读法、不是四个结论，读的时候以义理为主，其余作旁参。</dd>
 
         <dt>最下面的折叠栏</dt>
         <dd>收着「这一卦是怎么来的，这次为什么读这几句」：六次怎么换算、怎么从下往上排成本卦，哪几处会翻成变卦，以及古法按会变的处数怎么定该读的卦辞或爻辞，最后写明你这一次对应的是哪一种。不想了解也完全可以不看，不影响读结果。</dd>
 
-        <dt>尚秉和注</dt>
-        <dd>《焦氏易林》下面还挂着一层「尚秉和《焦氏易林注》」，默认收着，想深究再点开。尚注是逐句讲象的书：为什么这句林辞用这个卦象、出自哪一经哪一传。它取自常秉义点校本的扫描转录，字句未逐字校，个别字可能有识别错误。</dd>
-
         <dt>焦氏易林参考</dt>
-        <dd>汉代焦延寿的《焦氏易林》，是另一套占书，给每一对「本卦 + 变卦」都配了四句韵语。这里列出你这一条的三层：<b>原文</b>；<b>白话场景</b>，把故事直译成白话；<b>通俗参考</b>，按你选的类别，把故事里的意象翻译成现实里的提醒（比如结网是圈套、涉水是有风险）。它是寓言，没有唯一的标准答案，与《周易》也不是一个系统，只作参考。</dd>
+        <dd>汉代焦延寿的《焦氏易林》，是另一套占书，给每一对「本卦 + 变卦」都配了四句韵语。这里列出你这一条的三层：<b>原文</b>；<b>白话场景</b>，把故事直译成白话（默认就显示）；<b>通俗参考</b>，按你选的类别，把故事里的意象翻译成现实里的提醒。下面还挂着「尚秉和注」，默认收着，想深究再点开。它是寓言，没有唯一标准答案，与《周易》也不是一个系统，只作参考。</dd>
 
         <dt>版本与白话说明</dt>
         <dd>交代经文用的是哪个本子、白话是从哪来的。经文的字号与文字依通行本（王弼注、孔颖达疏《周易正义》），白话是本工具自撰，参照朱熹与程颐的读法，不是照抄任何一家译本。</dd>
@@ -62,17 +59,17 @@
     </div>
 
     <div class="cast-actions">
-      <button class="btn primary" id="btn-guide-done" type="button">看好了，去摇卦</button>
+      <button class="btn primary" id="btn-guide-done" type="button">看好了，去起卦</button>
     </div>
     <p class="switch-line"><button class="link-btn" id="btn-guide-skip" type="button">跳过，直接开始（以后在首页底部还能再看）</button></p>
   </section>
 
-  <!-- ============ 一、进入摇卦 ============ -->
+  <!-- ============ 一、首页：选类别、选方法 ============ -->
   <section class="screen" id="screen-start">
     <div class="card">
       <p class="sec-title">起卦前，先把问题问清楚</p>
-      <p class="ask-tip">把问题问成一句能判断的话：<b>能不能成、什么时候、值不值</b>。一次只问一件事，比如「这份工作要不要接」，不要问「我今年运气如何」这种空泛的问题。</p>
-      <p class="ask-tip"><b>想问的是哪一类？</b>选一个，结果里就按这一类来说；拿不准就选「不分类别」。</p>
+      <p class="ask-tip">把问题问成一句能判断的话：<b>能不能成、什么时候、值不值</b>。一次只问一件事，比如「这笔钱投不投」，不要问「我今年运气如何」这种空泛的问题。</p>
+      <p class="ask-tip"><b>想问的是哪一类？</b>选一个，结果里的白话解读就按这一类来说；拿不准就选「不分类别」。</p>
       <div class="cat-row" id="cat-row" role="radiogroup" aria-label="想问的类别">
         <button type="button" class="cat-chip" data-cat="ce">事业</button>
         <button type="button" class="cat-chip" data-cat="lo">感情</button>
@@ -82,19 +79,82 @@
         <button type="button" class="cat-chip" data-cat="ch">抉择</button>
         <button type="button" class="cat-chip" data-cat="no">不分类别</button>
       </div>
-      <p class="ask-tip">合十静心，把你想问的问题默念三遍，再开始摇。</p>
-      <p class="ask-tip">这里用的是《周易》经文本身的占法（朱熹《易学启蒙》所记）：成卦之后，按翻了几处去读对应的卦辞或爻辞。它不排卦盘，也不算日子。</p>
+      <p class="ask-tip">合十静心，把你想问的问题默念三遍，再选下面的方法起卦。</p>
     </div>
 
-    <div class="cast-actions">
-      <button class="btn primary" id="btn-start-cast" type="button">开始摇卦</button>
-    </div>
-    <p class="switch-line">已经用别的方式摇完了？<button class="link-btn" id="btn-start-manual" type="button">手动录入 6·7·8·9</button></p>
-    <p class="switch-line"><button class="link-btn" id="btn-open-guide" type="button">使用说明（第一次用可以看看）</button></p>
-    <p class="visits" id="visits" hidden>本站累计访问 <b>—</b> 次 <span class="visits-tip" title="静态站点只能粗略估算：同一次浏览只记一次，刷新不重复加；换设备或清缓存会再记一次。">?</span></p>
+    <p class="sec-title">选一种起卦方法（点进去看使用说明）</p>
+    <button class="card method-card" id="entry-tq" type="button" data-method="tq">
+      <span class="method-name">铜钱卦</span>
+      <span class="method-desc">三枚硬币，每掷一次点出字与背，六次成卦。最简便，随时随地能起。</span>
+      <span class="method-go">查看说明 →</span>
+    </button>
+    <button class="card method-card" id="entry-dy" type="button" data-method="dy">
+      <span class="method-name">大衍卦</span>
+      <span class="method-desc">五十根竹签或小棍，每爻三变得一个数，六次成卦。最古老庄重，仪式感强。</span>
+      <span class="method-go">查看说明 →</span>
+    </button>
+    <button class="card method-card learn-entry" id="entry-learn" type="button">
+      <span class="method-name">易经学习</span>
+      <span class="method-desc">不占卦也能读易经：从阴阳、八卦入门，到自强、谦德、中正的人生哲理与修养。</span>
+      <span class="method-go">进入学习 →</span>
+    </button>
+
+    <p class="switch-line"><button class="link-btn" id="btn-open-guide" type="button">完整使用说明（第一次用可以看看）</button></p>
+    <p class="visits" id="visits" hidden>本站累计访问 <b>—</b> 次</p>
   </section>
 
-  <!-- ============ 一、起卦 ============ -->
+  <!-- ============ 二、铜钱卦使用说明 ============ -->
+  <section class="screen" id="screen-method-tq">
+    <div class="card">
+      <p class="sec-title">铜钱卦怎么用</p>
+      <ol class="howto-list">
+        <li><b>找三枚一样的硬币。</b>面值相同就行。约定：有字的一面叫「字」，另一面叫「背」。</li>
+        <li><b>合十静心，把问题默念三遍。</b>三枚硬币扣在掌心，双手合十摇动，心里只想着这一件事。</li>
+        <li><b>掷一次，照实点字、背。</b>三枚默认都是「背」，哪一枚是「字」就点一下，点错再点一下切回；对好了再点「记下这一次」。</li>
+        <li><b>一共掷六次。</b>第一次是最下面一位，依次往上叠，六次从下往上成卦。</li>
+      </ol>
+      <p class="howto-note">换算（工具自动算，不用你记）：</p>
+      <ul class="conv-list">
+        <li>三枚都背（三背）→ <b>9 老阳</b>，这一处会变</li>
+        <li>两背一字 → <b>8 少阴</b>，不变</li>
+        <li>一背两字 → <b>7 少阳</b>，不变</li>
+        <li>三枚都字（三字）→ <b>6 老阴</b>，这一处会变</li>
+      </ul>
+    </div>
+    <div class="cast-actions">
+      <button class="btn primary" id="btn-go-cast" type="button">开始摇铜钱卦</button>
+    </div>
+    <p class="switch-line"><button class="link-btn" id="btn-tq-back" type="button">← 回上一步</button></p>
+  </section>
+
+  <!-- ============ 三、大衍卦使用说明 ============ -->
+  <section class="screen" id="screen-method-dy">
+    <div class="card">
+      <p class="sec-title">大衍卦怎么用（揲蓍法）</p>
+      <p class="howto-note">出自《周易·系辞上》：「大衍之数五十，其用四十有九。」准备五十根竹签、小棍或筷子（古人用蓍草），先抽出一根放在一旁不用，实际用四十九根。</p>
+      <p class="howto-note"><b>每一爻要做「三变」，一变有四个动作：</b></p>
+      <ol class="howto-list">
+        <li><b>分而为二：</b>把手里的竹签随手分成左右两堆，象征天与地，不必刻意数。</li>
+        <li><b>挂一：</b>从右边那堆取出一根，夹在左手小指之间，象征人。</li>
+        <li><b>揲之以四：</b>左右两堆分别每四根一组地数，象征四时循环。</li>
+        <li><b>归奇于扐：</b>把两堆数剩的零头（连同挂着的那一根）归到一起夹在指间，这算一「变」；余下的竹签合拢，再做下一变。</li>
+      </ol>
+      <p class="howto-note">这样重复三回，就是「三变」。三变之后，把剩下的竹签每四根一组数，看一共有几组，组数就是这一爻的数：</p>
+      <ul class="conv-list">
+        <li>剩 36 根，36 ÷ 4 = <b>9 老阳</b>，这一处会变</li>
+        <li>剩 32 根，32 ÷ 4 = <b>8 少阴</b>，不变</li>
+        <li>剩 28 根，28 ÷ 4 = <b>7 少阳</b>，不变</li>
+        <li>剩 24 根，24 ÷ 4 = <b>6 老阴</b>，这一处会变</li>
+      </ul>
+      <p class="howto-note">在工具里，你不用真的去数组数，只要按三变后对应的数点 6 / 7 / 8 / 9 就行。从最下面一位开始，<b>六次（六爻）成卦</b>。</p>
+    </div>
+    <div class="cast-actions">
+      <button class="btn primary" id="btn-go-dayan" type="button">开始摇大衍卦</button>
+    </div>
+    <p class="switch-line"><button class="link-btn" id="btn-dy-back" type="button">← 回上一步</button></p>
+  </section>
+
+  <!-- ============ 四、铜钱摇卦（界面不变） ============ -->
   <section class="screen" id="screen-cast">
     <p class="step-label" id="cast-step">第 1 次 · 最下一位</p>
     <p class="hint">投一次三枚硬币，照实际结果点出每一枚是「字」还是「背」：三枚默认都是「背」，哪一枚是「字」就点一下，点错了再点一下切回「背」；对好了再点<b>「记下这一次」</b>，记完再投下一次。六次从下往上叠成卦。</p>
@@ -124,30 +184,61 @@
 
     <div class="hex-preview">
       <div class="hexagram" id="cast-hex"></div>
-      <p class="muted" id="cast-progress" style="margin-top:12px">已记 0 / 6 爻</p>
+      <p class="muted" id="cast-progress" style="margin-top:12px">已记 0 / 6 次</p>
     </div>
 
     <p class="switch-line"><button class="link-btn" id="btn-to-start" type="button">← 回上一步</button></p>
   </section>
 
-  <!-- ============ 二、手动录入 ============ -->
-  <section class="screen" id="screen-manual">
-    <p class="step-label">手动录入</p>
-    <p class="hint">已经用别的方式摇完，就把六个数按「第一次在最下」的顺序填进来。6 = 老阴、7 = 少阳、8 = 少阴、9 = 老阳。</p>
+  <!-- ============ 五、大衍摇卦 ============ -->
+  <section class="screen" id="screen-dayan">
+    <p class="step-label" id="dy-step">第 1 次 · 最下一位</p>
 
-    <div class="card">
-      <div class="manual-grid" id="manual-grid"></div>
-      <p class="manual-note">提示：6 与 9 那一处会翻，多出一个变出来的卦；7 与 8 不翻。</p>
+    <details class="card dy-howto" id="dy-howto">
+      <summary>三变怎么得出 6 / 7 / 8 / 9（操作时回顾，可收起）</summary>
+      <div class="dy-howto-body">
+        <p class="hint">四十九根竹签，每爻做三变：分二、挂一、揲四、归奇。三变后数剩下的竹签，每四根一组：</p>
+        <ul class="conv-list">
+          <li>剩 36 根 → <b>9 老阳</b>（会变）</li>
+          <li>剩 32 根 → <b>8 少阴</b>（不变）</li>
+          <li>剩 28 根 → <b>7 少阳</b>（不变）</li>
+          <li>剩 24 根 → <b>6 老阴</b>（会变）</li>
+        </ul>
+        <p class="hint">按三变得到的数，在下面点对应数字，再「记下这一次」。从最下一位开始，共六次。</p>
+      </div>
+    </details>
+
+    <p class="hint">这一次三变得到的是哪个数？点一个，再点「记下这一次」。</p>
+    <div class="dy-picks" id="dy-picks">
+      <button class="dy-pick" type="button" data-v="6"><b>6</b><span>老阴 · 会变</span></button>
+      <button class="dy-pick" type="button" data-v="7"><b>7</b><span>少阳 · 不变</span></button>
+      <button class="dy-pick" type="button" data-v="8"><b>8</b><span>少阴 · 不变</span></button>
+      <button class="dy-pick" type="button" data-v="9"><b>9</b><span>老阳 · 会变</span></button>
     </div>
 
     <div class="cast-actions">
-      <button class="btn primary" id="btn-manual-go" type="button">开始解卦</button>
-      <button class="btn ghost" id="btn-back-cast" type="button">返回摇卦</button>
-      <button class="btn ghost" id="btn-back-start" type="button">回上一步</button>
+      <button class="btn primary" id="dy-confirm" type="button" disabled>记下这一次</button>
     </div>
+
+    <div class="hex-preview">
+      <div class="hexagram" id="dy-hex"></div>
+      <p class="muted" id="dy-progress" style="margin-top:12px">已记 0 / 6 次</p>
+    </div>
+
+    <p class="switch-line"><button class="link-btn" id="dy-to-method" type="button">← 回上一步</button></p>
   </section>
 
-  <!-- ============ 三、结果 ============ -->
+  <!-- ============ 易经学习 ============ -->
+  <section class="screen" id="screen-learn">
+    <div class="learn-tabs" id="learn-tabs" role="tablist">
+      <button class="learn-tab on" type="button" role="tab" data-tab="basic" aria-selected="true">入门</button>
+      <button class="learn-tab" type="button" role="tab" data-tab="advanced" aria-selected="false">进阶</button>
+    </div>
+    <div id="learn-body"></div>
+    <p class="switch-line"><button class="link-btn" id="btn-learn-back" type="button">← 回上一步</button></p>
+  </section>
+
+  <!-- ============ 六、结果 ============ -->
   <section class="screen" id="screen-result">
     <div id="result-body"></div>
     <div class="result-actions">
@@ -164,17 +255,8 @@
   仅供易学文化学习参考，不构成人生、投资、医疗等任何决策依据。
 </footer>
 
-<!-- 遮罩 -->
+<!-- 遮罩（术语弹窗用） -->
 <div class="mask" id="mask"></div>
-
-<!-- 设置面板 -->
-<div class="sheet" id="sheet-settings">
-  <h3>显示设置</h3>
-  <div class="switch-row">
-    <span>易林白话<small>焦氏易林条目下显示一句白话大意</small></span>
-    <span class="switch"><input type="checkbox" id="opt-yilin-plain" checked><i></i></span>
-  </div>
-</div>
 
 <!-- 术语弹窗 -->
 <div class="tip-modal" id="tip-modal">
@@ -193,22 +275,23 @@
 <script src="js/data/wording.js"></script>
   <script src="js/data/wording-scenes.js"></script>
   <script src="js/data/yilin-sense.js"></script>
-  <script src="js/data/readings.js"></script>
-  <script src="js/data/line-readings-1.js"></script>
-  <script src="js/data/line-readings-2.js"></script>
-  <script src="js/data/line-readings-3.js"></script>
-  <script src="js/data/line-readings-4.js"></script>
-  <script src="js/data/line-scenes-1.js"></script>
-  <script src="js/data/line-scenes-2.js"></script>
-  <script src="js/data/line-scenes-3.js"></script>
-  <script src="js/data/cat/we.js"></script>
-  <script src="js/data/cat/ce.js"></script>
-  <script src="js/data/cat/lo.js"></script>
-  <script src="js/data/cat/ho.js"></script>
-  <script src="js/data/cat/he.js"></script>
-  <script src="js/data/cat/ch.js"></script>
+<script src="js/data/readings.js"></script>
+<script src="js/data/line-readings-1.js"></script>
+<script src="js/data/line-readings-2.js"></script>
+<script src="js/data/line-readings-3.js"></script>
+<script src="js/data/line-readings-4.js"></script>
+<script src="js/data/line-scenes-1.js"></script>
+<script src="js/data/line-scenes-2.js"></script>
+<script src="js/data/line-scenes-3.js"></script>
+<script src="js/data/cat/we.js"></script>
+<script src="js/data/cat/ce.js"></script>
+<script src="js/data/cat/lo.js"></script>
+<script src="js/data/cat/ho.js"></script>
+<script src="js/data/cat/he.js"></script>
+<script src="js/data/cat/ch.js"></script>
 <script src="js/engine.js"></script>
-<script src="js/ui.js?v=202612142"></script>
+<script src="js/data/learn.js"></script>
+<script src="js/ui.js?v=202612154"></script>
 <script src="js/visits.js"></script>
 </body>
 </html>
