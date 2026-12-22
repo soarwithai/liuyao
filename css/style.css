@@ -928,58 +928,6 @@ details.fold p { margin: 10px 0 0; font-size: 14px; line-height: 1.9; color: #3d
 }
 .conv-list li b { color: var(--ink); font-weight: 600; }
 
-/* ---------- 大衍摇卦页 ---------- */
-.dy-howto summary {
-  cursor: pointer;
-  font-size: 13.5px;
-  letter-spacing: 1px;
-  color: var(--gold);
-  list-style: none;
-  user-select: none;
-}
-.dy-howto summary::-webkit-details-marker { display: none; }
-.dy-howto summary::before { content: '▸ '; }
-.dy-howto[open] summary::before { content: '▾ '; }
-.dy-howto-body { margin-top: 10px; }
-.dy-howto-body .hint { margin-bottom: 8px; }
-.dy-howto-body .conv-list { margin-bottom: 4px; }
-
-.dy-picks {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 10px;
-  margin: 10px 0 16px;
-}
-.dy-pick {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
-  border: 1px solid var(--line);
-  background: #fbf7ee;
-  border-radius: 12px;
-  padding: 14px 4px 12px;
-  font: inherit;
-  cursor: pointer;
-  transition: border-color .15s ease, background .15s ease, box-shadow .15s ease, transform .12s ease;
-}
-.dy-pick b { font-size: 24px; font-weight: 600; line-height: 1; color: var(--ink); }
-.dy-pick span {
-  font-size: 10.5px;
-  line-height: 1.4;
-  text-align: center;
-  color: var(--ink-soft);
-  letter-spacing: .3px;
-}
-.dy-pick:active { transform: scale(.95); }
-.dy-pick.on {
-  border-color: var(--gold);
-  background: rgba(168, 130, 60, .12);
-  box-shadow: 0 0 0 1px var(--gold);
-}
-.dy-pick.on b { color: var(--gold); }
-.dy-pick.on span { color: #8a6a3c; }
-
 /* ============================================================
  * 易经学习板块
  * ============================================================ */

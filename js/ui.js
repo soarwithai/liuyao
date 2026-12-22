@@ -102,8 +102,6 @@
   var state = {
     values: [],                       // 已记录的六个数，自下而上
     coins: ['bei', 'bei', 'bei'],   // 铜钱卦这一次三枚的结果，默认三枚都是「背」：bei 背 | zi 字
-    method: 'tq',                     // 当前起卦方法：tq 铜钱卦 | dy 大衍卦
-    dayanPick: null,                  // 大衍卦这一次选中的 6/7/8/9，未选为 null
     result: null,
     yilin: null,
     yilinState: 'idle',               // idle | loading | done | fail
@@ -213,42 +211,6 @@
 
     if (state.values.length === 6) {
       $('#cast-step').textContent = '六次都摇完了';
-      setTimeout(function () { showResult(state.values.slice()); }, 380);
-    }
-  }
-
-  /* ---------------- 大衍卦起卦 ---------------- */
-  function renderDayanHex() {
-    var bits = [null, null, null, null, null, null];
-    var moving = [false, false, false, false, false, false];
-    state.values.forEach(function (v, i) {
-      bits[i] = (v === 7 || v === 9) ? 1 : 0;
-      moving[i] = (v === 6 || v === 9);
-    });
-    var box = $('#dy-hex');
-    box.innerHTML = '';
-    box.appendChild(buildHex(bits, moving, { mark: true }));
-    $('#dy-progress').textContent = '已记 ' + state.values.length + ' / 6 次';
-  }
-
-  function renderDayan() {
-    $$('#dy-picks .dy-pick').forEach(function (btn) {
-      var v = parseInt(btn.getAttribute('data-v'), 10);
-      btn.classList.toggle('on', state.dayanPick === v);
-    });
-    $('#dy-confirm').disabled = (state.dayanPick === null) || state.values.length >= 6;
-    var step = Math.min(state.values.length + 1, 6);
-    $('#dy-step').textContent = '第 ' + step + ' 次 · ' + POS_WHERE[step - 1];
-    renderDayanHex();
-  }
-
-  function commitDayan() {
-    if (state.dayanPick === null || state.values.length >= 6) { return; }
-    state.values.push(state.dayanPick);
-    state.dayanPick = null;
-    renderDayan();
-    if (state.values.length === 6) {
-      $('#dy-step').textContent = '六次都记完了';
       setTimeout(function () { showResult(state.values.slice()); }, 380);
     }
   }
@@ -366,14 +328,9 @@
   function castFold(data) {
     var h = data.primary, ch = data.changed;
     var n = data.movingIdx.length;
-    var isDayan = state.method === 'dy';
     var CN = ['初', '二', '三', '四', '五', '上'];
-    var STICKS = { 9: 36, 8: 32, 7: 28, 6: 24 };
     var vals = data.values.map(function (v, i) {
       var m = eng.VALUE_META[v];
-      if (isDayan) {
-        return CN[i] + '位三变得 ' + v + '（剩 ' + STICKS[v] + ' 根，' + m.name + (m.moving ? '，会变）' : '，不变）');
-      }
       return CN[i] + '位摇得 ' + v + '（' + m.desc + '，' + m.name + (m.moving ? '，会变）' : '，不变）');
     }).join('；');
     var moved = data.movingIdx.map(function (i) { return refLabel({ from: 'primary', kind: 'line', idx: i }, data) + '（第' + (i + 1) + '画）'; }).join('、');
@@ -390,16 +347,14 @@
       rows.map(function (r) {
         return '<tr' + (r[0].charAt(0) === String(n) ? ' class="on"' : '') + '><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>';
       }).join('') + '</tbody></table>';
-    var howHex = isDayan
-      ? '<p><b>六次怎么排成一卦。</b>大衍每一爻经三变，三变后数剩下的竹签，每四根一组：36 根是 9，32 根是 8，28 根是 7，24 根是 6。奇数 7、9 画成一条实线（阳），偶数 6、8 画成中间断开的线（阴）；第一次在最下面，往上依次排六次，就是本卦。'
-      : '<p><b>六次怎么排成一卦。</b>每一次摇出的三个面换算成一个数：三背是 9，两背一字是 8，一背两字是 7，三字是 6。奇数 7、9 画成一条实线（阳），偶数 6、8 画成中间断开的线（阴）；第一次在最下面，往上依次排六次，就是本卦。';
+    var howHex = '<p><b>六次怎么排成一卦。</b>每一次摇出的三个面换算成一个数：三背是 9，两背一字是 8，一背两字是 7，三字是 6。奇数 7、9 画成一条实线（阳），偶数 6、8 画成中间断开的线（阴）；第一次在最下面，往上依次排六次，就是本卦。';
     return '<details class="fold cast-fold"><summary>这一卦是怎么来的，这次为什么读这几句</summary>' +
       howHex +
       '你这次六次从下往上是：' + vals + '。</p>' +
       '<p><b>什么叫会变。</b>9 叫老阳，6 叫老阴，古人认为事物到了极处就会转向反面，所以这两处会翻：阳变阴、阴变阳；7 和 8 不翻。把会变的几处翻过来，得到的就是变卦。</p>' +
       '<p><b>读哪几句，是按会变的地方有几处定的。</b>下表是朱熹《易学启蒙》所记的通行占法，本工具照此取用，结果页的「卦文」和「卦文解读」只列对得上这一次的那几句。</p>' +
       table +
-      '<p><b>你这一次。</b>' + h.fullName + (isDayan ? '三变得 ' : '摇出 ') + n + ' 处会变' + (moved ? '（' + moved + '）' : '') +
+      '<p><b>你这一次。</b>' + h.fullName + '摇出 ' + n + ' 处会变' + (moved ? '（' + moved + '）' : '') +
       (ch ? '，翻过来是「' + ch.fullName + '」。' : '，没有变卦。') + howtoRead(data) + '</p></details>';
   }
 
@@ -846,7 +801,7 @@
     }
 
     y = 74;
-    parts.push(text((state.method === 'dy' ? '大衍卦' : '铜钱卦') + ' · 起卦结果', PAD, 24, '#a8823c', { y: y, spacing: 2 }));
+    parts.push(text('铜钱卦 · 起卦结果', PAD, 24, '#a8823c', { y: y, spacing: 2 }));
     y += 44;
 
     parts.push(text(h.fullName, PAD, 40, '#2c2a26', { y: y, weight: 600, spacing: 3 }));
@@ -1027,7 +982,7 @@
   function saveShot() {
     if (!state.result) { return; }
     var built = buildSvg();
-    var methodLabel = state.method === 'dy' ? '大衍卦' : '铜钱卦';
+    var methodLabel = '铜钱卦';
     var img = new Image();
     img.onload = function () {
       var scale = 2;
@@ -1068,33 +1023,20 @@
   function resetAll() {
     state.values = [];
     state.coins = ['bei', 'bei', 'bei'];
-    state.dayanPick = null;
     state.result = null;
     renderCoins();
     renderCastHex();
-    renderDayanHex();
     switchScreen('start');
     window.scrollTo(0, 0);
   }
 
   /* 进入铜钱摇卦：清空旧进度，从头开始 */
   function enterCast() {
-    state.method = 'tq';
     state.values = [];
     state.coins = ['bei', 'bei', 'bei'];
     renderCoins();
     renderCastHex();
     switchScreen('cast');
-    window.scrollTo(0, 0);
-  }
-
-  /* 进入大衍摇卦：清空旧进度，从头开始 */
-  function enterDayan() {
-    state.method = 'dy';
-    state.values = [];
-    state.dayanPick = null;
-    renderDayan();
-    switchScreen('dayan');
     window.scrollTo(0, 0);
   }
 
@@ -1154,7 +1096,6 @@
     eng.buildIndex();
     renderCoins();
     renderCastHex();
-    renderDayanHex();
 
     /* 硬币点击：默认「背」，点一下变「字」，再点切回「背」 */
     $$('#coins .coin').forEach(function (btn, i) {
@@ -1201,12 +1142,10 @@
     try { guideSeen = localStorage.getItem(GUIDE_KEY) === '1'; } catch (e) {}
     switchScreen(guideSeen ? 'start' : 'guide');
 
-    /* 首页两个方法入口：点卡片进各自使用说明 */
+    /* 首页入口：起卦说明、易经学习 */
     $('#entry-tq').addEventListener('click', function () { switchScreen('method-tq'); });
-    $('#entry-dy').addEventListener('click', function () { switchScreen('method-dy'); });
     $('#entry-learn').addEventListener('click', enterLearn);
     $('#btn-tq-back').addEventListener('click', function () { switchScreen('start'); });
-    $('#btn-dy-back').addEventListener('click', function () { switchScreen('start'); });
     $('#btn-learn-back').addEventListener('click', function () { switchScreen('start'); });
 
     /* 学习屏：入门 / 进阶 切换 */
@@ -1225,20 +1164,9 @@
 
     /* 说明页的开始按钮：进入各自摇卦页（清空旧进度） */
     $('#btn-go-cast').addEventListener('click', enterCast);
-    $('#btn-go-dayan').addEventListener('click', enterDayan);
 
-    /* 摇卦页回上一步：回到对应方法的说明页 */
+    /* 摇卦页回上一步：回到使用说明 */
     $('#btn-to-start').addEventListener('click', function () { switchScreen('method-tq'); });
-    $('#dy-to-method').addEventListener('click', function () { switchScreen('method-dy'); });
-
-    /* 大衍卦：四个数字按钮，点一个选中，再点「记下这一次」 */
-    $$('#dy-picks .dy-pick').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        state.dayanPick = parseInt(btn.getAttribute('data-v'), 10);
-        renderDayan();
-      });
-    });
-    $('#dy-confirm').addEventListener('click', commitDayan);
 
     $('#btn-restart').addEventListener('click', resetAll);
     $('#btn-save').addEventListener('click', saveShot);
@@ -1259,7 +1187,6 @@
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Enter') { return; }
       if ($('#screen-cast').classList.contains('active')) { commitCast(); }
-      else if ($('#screen-dayan').classList.contains('active')) { commitDayan(); }
     });
   }
 
