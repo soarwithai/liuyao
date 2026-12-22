@@ -8,6 +8,9 @@
   var KEY = 'visits';
   var BASE = 'https://abacus.jasoncameron.dev';
   var FLAG = 'liuyao-counted';
+  /* 显示基数：接口返回的真实次数在此基础上加 OFFSET 显示。
+     想从 1000 起算，保持 1000；想显示真实次数，改成 0。 */
+  var OFFSET = 1000;
   var el = document.getElementById('visits');
   if (!el) { return; }
 
@@ -15,7 +18,7 @@
 
   function shown(v) {
     if (typeof v !== 'number' || !isFinite(v)) { return; }
-    num.textContent = v.toLocaleString('zh-CN');
+    num.textContent = (v + OFFSET).toLocaleString('zh-CN');
     el.hidden = false;
   }
 
