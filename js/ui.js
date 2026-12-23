@@ -979,10 +979,12 @@
     setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
   }
 
-  function saveShot() {
-    if (!state.result) { return; }
+  /* ---------------- 保存结果图：预览层 + 图片 / PDF ---------------- */
+  var shotState = { canvas: null, name: '' };
+
+  /* 把结果图渲染成 canvas（2 倍图，手机上放大也清楚） */
+  function renderShotCanvas(cb) {
     var built = buildSvg();
-    var methodLabel = '铜钱卦';
     var img = new Image();
     img.onload = function () {
       var scale = 2;
@@ -993,24 +995,132 @@
       ctx.fillStyle = '#fffdf8';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-      var name = methodLabel + '-' + state.result.primary.fullName + '.png';
-      if (canvas.toBlob) {
-        canvas.toBlob(function (blob) {
-          if (blob) { download(blob, name); }
-        }, 'image/png');
-      } else {
-        var dataUrl = canvas.toDataURL('image/png');
-        var a = document.createElement('a');
-        a.href = dataUrl; a.download = name;
-        document.body.appendChild(a); a.click(); document.body.removeChild(a);
-      }
+      cb(canvas);
     };
     img.onerror = function () {
-      /* 部分浏览器不支持 SVG 转图，退化为下载 SVG 文件 */
-      var blob = new Blob([built.svg], { type: 'image/svg+xml;charset=utf-8' });
-      download(blob, methodLabel + '-' + state.result.primary.fullName + '.svg');
+      cb(null);   // 极少数浏览器不支持 SVG 转图，交给上层退回 SVG 下载
     };
     img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(built.svg);
+  }
+
+  /* 生成 PDF：把 JPEG 直接嵌进 PDF，按 A4 宽竖切多页，纯前端、不加任何库 */
+  function pdfFromJpeg(jpeg, w, h) {
+    function bytesOf(str) {
+      var a = new Uint8Array(str.length);
+      for (var i = 0; i < str.length; i++) { a[i] = str.charCodeAt(i) & 0xff; }
+      return a;
+    }
+    var PW = 595.28, PH = 841.89;                     // A4 宽高（pt）
+    var ih = h * PW / w;                              // 图片按 A4 宽缩放后的总高
+    var pages = Math.max(1, Math.ceil(ih / PH));
+    var kids = [], k;
+    for (k = 0; k < pages; k++) { kids.push((4 + k) + ' 0 R'); }
+
+    var bodies = [];                                  // 每个对象的正文（不含 "n 0 obj"）
+    function add(body, stream) { bodies.push({ body: body, stream: stream }); }
+
+    add('<< /Type /Catalog /Pages 2 0 R >>');
+    add('<< /Type /Pages /Kids [' + kids.join(' ') + '] /Count ' + pages + ' >>');
+    add('<< /Type /XObject /Subtype /Image /Width ' + w + ' /Height ' + h +
+      ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpeg.length + ' >>', jpeg);
+
+    for (k = 0; k < pages; k++) {
+      var phk = Math.round(Math.min(PH, ih - k * PH) * 100) / 100;
+      add('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + PW + ' ' + phk + ']' +
+        ' /Resources << /XObject << /Im0 3 0 R >> >> /Contents ' + (4 + pages + k) + ' 0 R >>');
+    }
+    for (k = 0; k < pages; k++) {
+      var ph = Math.round(Math.min(PH, ih - k * PH) * 100) / 100;
+      var shift = Math.round((k * PH + ph - ih) * 100) / 100;
+      var content = 'q 0 0 ' + PW + ' ' + ph + ' re W n 1 0 0 1 0 ' + shift +
+        ' cm ' + PW + ' 0 0 ' + Math.round(ih * 100) / 100 + ' 0 0 cm /Im0 Do Q';
+      add('<< /Length ' + content.length + ' >>', bytesOf(content));
+    }
+
+    var total = bodies.length;
+    var offs = [0], len = 0, chunks = [];
+    function put(x) { chunks.push(x); len += x.length; }
+    put(bytesOf('%PDF-1.4\n'));
+    for (var n = 1; n <= total; n++) {
+      offs[n] = len;
+      var b = bodies[n - 1];
+      put(bytesOf(n + ' 0 obj\n' + b.body + '\n'));
+      if (b.stream) { put(bytesOf('stream\n')); put(b.stream); put(bytesOf('\nendstream\n')); }
+      put(bytesOf('endobj\n'));
+    }
+    var xref = len;
+    var table = 'xref\n0 ' + (total + 1) + '\n0000000000 65535 f \n';
+    for (var i = 1; i <= total; i++) {
+      table += ('0000000000' + offs[i]).slice(-10) + ' 00000 n \n';
+    }
+    put(bytesOf(table + 'trailer\n<< /Size ' + (total + 1) + ' /Root 1 0 R >>\nstartxref\n' +
+      xref + '\n%%EOF\n'));
+    return new Blob(chunks, { type: 'application/pdf' });
+  }
+
+  function jpegBytesOf(canvas) {
+    var dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+    var b64 = dataUrl.slice(dataUrl.indexOf(',') + 1);
+    var bin = atob(b64);
+    var out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) { out[i] = bin.charCodeAt(i); }
+    return out;
+  }
+
+  function openShot() {
+    if (!shotState.canvas) { return; }
+    var shot = $('#shot');
+    var img = $('#shot-img');
+    /* 用 dataURL 而不是 blob 地址：微信、小红书这类内置浏览器里，dataURL 的图片长按才能存进相册 */
+    img.src = shotState.dataUrl;
+    shot.classList.add('show');
+    shot.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('no-scroll');
+  }
+
+  function closeShot() {
+    var shot = $('#shot');
+    if (!shot) { return; }
+    shot.classList.remove('show');
+    shot.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('no-scroll');
+  }
+
+  function saveShot() {
+    if (!state.result) { return; }
+    var base = '铜钱卦-' + state.result.primary.fullName;
+    renderShotCanvas(function (canvas) {
+      if (!canvas) {
+        /* 浏览器不支持 SVG 转图时，退化为下载 SVG 原图 */
+        var built = buildSvg();
+        download(new Blob([built.svg], { type: 'image/svg+xml;charset=utf-8' }), base + '.svg');
+        return;
+      }
+      shotState.canvas = canvas;
+      shotState.name = base;
+      shotState.dataUrl = canvas.toDataURL('image/png');
+      openShot();
+    });
+  }
+
+  function shotPng() {
+    if (!shotState.canvas) { return; }
+    var canvas = shotState.canvas;
+    if (canvas.toBlob) {
+      canvas.toBlob(function (blob) { if (blob) { download(blob, shotState.name + '.png'); } }, 'image/png');
+    } else {
+      download(new Blob([canvas.toDataURL('image/png')], { type: 'image/png' }), shotState.name + '.png');
+    }
+  }
+
+  function shotPdf() {
+    if (!shotState.canvas) { return; }
+    try {
+      var pdf = pdfFromJpeg(jpegBytesOf(shotState.canvas), shotState.canvas.width, shotState.canvas.height);
+      download(pdf, shotState.name + '.pdf');
+    } catch (e) {
+      $('#shot-tip').textContent = '这个浏览器生成 PDF 失败，请改用「保存图片」，或在电脑上打开后再存。';
+    }
   }
 
   /* ---------------- 页面切换 ---------------- */
@@ -1021,6 +1131,7 @@
   }
 
   function resetAll() {
+    closeShot();
     state.values = [];
     state.coins = ['bei', 'bei', 'bei'];
     state.result = null;
@@ -1170,6 +1281,9 @@
 
     $('#btn-restart').addEventListener('click', resetAll);
     $('#btn-save').addEventListener('click', saveShot);
+    $('#shot-close').addEventListener('click', closeShot);
+    $('#shot-png').addEventListener('click', shotPng);
+    $('#shot-pdf').addEventListener('click', shotPdf);
 
     $('#mask').addEventListener('click', closeTip);
     $('#tip-close').addEventListener('click', closeTip);

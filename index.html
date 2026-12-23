@@ -174,7 +174,7 @@
       <button class="btn primary" id="btn-save" type="button">保存结果图</button>
       <button class="btn ghost" id="btn-restart" type="button">重新起卦</button>
     </div>
-    <p class="howto-note">想得到贴合自己这件事的解释，可点「保存结果图」，把图和你要问的事一起发给豆包等大语言模型。</p>
+    <p class="howto-note">想得到贴合自己这件事的解释，可点「保存结果图」，存成图片或 PDF，把图和你要问的事一起发给豆包等大语言模型。</p>
   </section>
 
 
@@ -186,6 +186,20 @@
 
 <!-- 遮罩（术语弹窗用） -->
 <div class="mask" id="mask"></div>
+
+<!-- 结果图预览（长按保存 / 下载图片 / 存为 PDF） -->
+<div class="shot" id="shot" aria-hidden="true">
+  <div class="shot-bar">
+    <span class="shot-name">结果图</span>
+    <button class="shot-x" id="shot-close" type="button" aria-label="关闭">×</button>
+  </div>
+  <div class="shot-body"><img id="shot-img" alt="起卦结果图"></div>
+  <p class="shot-tip" id="shot-tip">手机上长按图片即可保存到相册；电脑上点下面的按钮。</p>
+  <div class="shot-acts">
+    <button class="btn primary" id="shot-png" type="button">保存图片</button>
+    <button class="btn ghost" id="shot-pdf" type="button">存为 PDF</button>
+  </div>
+</div>
 
 <!-- 术语弹窗 -->
 <div class="tip-modal" id="tip-modal">
@@ -220,7 +234,7 @@
 <script src="js/data/cat/ch.js"></script>
 <script src="js/engine.js"></script>
 <script src="js/data/learn.js"></script>
-<script src="js/ui.js?v=202612154"></script>
+<script src="js/ui.js?v=202612231"></script>
 <script src="js/casts.js?v=20261222"></script>
 </body>
 </html>
