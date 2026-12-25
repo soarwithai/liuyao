@@ -101,7 +101,7 @@
   /* ---------------- 状态 ---------------- */
   var state = {
     values: [],                       // 已记录的六个数，自下而上
-    coins: ['bei', 'bei', 'bei'],   // 铜钱卦这一次三枚的结果，默认三枚都是「背」：bei 背 | zi 字
+    coins: [null, null, null],        // 这一次三枚的结果：null 未选 | bei 背 | zi 字
     result: null,
     yilin: null,
     yilinState: 'idle',               // idle | loading | done | fail
@@ -120,6 +120,10 @@
     opts = opts || {};
     var wrap = document.createElement('div');
     wrap.className = 'hexagram' + (opts.small ? ' small' : '');
+    if (opts.label) {
+      wrap.setAttribute('role', 'img');
+      wrap.setAttribute('aria-label', opts.label);
+    }
 
     for (var i = 5; i >= 0; i--) {
       var yao = document.createElement('div');
@@ -161,6 +165,19 @@
   }
 
   /* ---------------- 起卦页 ---------------- */
+  /* 卦图给读屏软件的一句描述 */
+  function hexAria(h, bits, movingIdx, prefix) {
+    var s = (prefix || '') + h.fullName + '，第 ' + h.seq + ' 卦';
+    if (movingIdx && movingIdx.length) {
+      s += '，会变的是' + movingIdx.map(function (i) {
+        return eng.lineName(i, bits[i] === 1);
+      }).join('、');
+    } else {
+      s += '，六处都不变';
+    }
+    return s;
+  }
+
   function renderCastHex() {
     var bits = [null, null, null, null, null, null];
     var moving = [false, false, false, false, false, false];
@@ -170,21 +187,40 @@
     });
     var box = $('#cast-hex');
     box.innerHTML = '';
-    box.appendChild(buildHex(bits, moving, { mark: true }));
+    box.appendChild(buildHex(bits, moving, {
+      mark: true,
+      label: '已记 ' + state.values.length + ' 次，自下而上'
+    }));
     $('#cast-progress').textContent = '已记 ' + state.values.length + ' / 6 次';
   }
 
+  var FACE_TEXT = { zi: '字', bei: '背' };
+  var FACE_ARIA = { zi: '字面', bei: '背面' };
+  var COIN_CN = ['一', '二', '三'];
+  function coinsReady() {
+    return state.coins.every(function (f) { return f === 'zi' || f === 'bei'; });
+  }
   function renderCoins() {
     var coins = $$('#coins .coin');
     coins.forEach(function (btn, i) {
       var f = state.coins[i];
-      btn.setAttribute('data-face', f);
-      btn.textContent = f === 'zi' ? '字' : '背';
+      btn.setAttribute('data-face', f || 'none');
+      btn.textContent = f ? FACE_TEXT[f] : '？';
+      btn.setAttribute('aria-label', '第' + COIN_CN[i] + '枚：' +
+        (f ? FACE_ARIA[f] + '，点一下切换' : '未选，点一下是字'));
     });
     renderPreview();
   }
 
   function renderPreview() {
+    var step = Math.min(state.values.length + 1, 6);
+    $('#cast-step').textContent = '第 ' + step + ' 次 · ' + POS_WHERE[step - 1];
+
+    if (!coinsReady()) {
+      $('#btn-confirm').disabled = true;
+      $('#cast-preview').innerHTML = '<span class="pv-wait">三枚都点出来：点一下是「字」，再点一下是「背」。</span>';
+      return;
+    }
     $('#btn-confirm').disabled = state.values.length >= 6;
     var v = eng.valueFromFaces(state.coins);
     var meta = eng.VALUE_META[v];
@@ -194,20 +230,25 @@
     if (meta.moving) { html += ' <span class="mv">会变 ' + (v === 9 ? '○' : '×') + '</span>'; }
     html += qmark(meta.name);
     $('#cast-preview').innerHTML = html;
-
-    var step = Math.min(state.values.length + 1, 6);
-    $('#cast-step').textContent = '第 ' + step + ' 次 · ' + POS_WHERE[step - 1];
   }
 
   function commitCast() {
-    if (state.values.length >= 6) { return; }
-    state.values.push(eng.valueFromFaces(state.coins));
-    state.coins = ['bei', 'bei', 'bei'];
+    if (state.values.length >= 6 || !coinsReady()) { return; }
+    var v = eng.valueFromFaces(state.coins);
+    var meta = eng.VALUE_META[v];
+    state.values.push(v);
+    state.coins = [null, null, null];
     renderCoins();
     renderCastHex();
 
     var nudge = $('#cast-nudge');
-    if (nudge) { nudge.hidden = true; }
+    if (nudge && state.values.length < 6) {
+      nudge.hidden = false;
+      nudge.textContent = '已记下第 ' + state.values.length + ' 次：' + FACE_WORDS[v] + ' → ' + meta.name + ' ' + v +
+        (meta.moving ? '（会变）' : '（不变）') + '。接着投下一次。';
+    } else if (nudge) {
+      nudge.hidden = true;
+    }
 
     if (state.values.length === 6) {
       $('#cast-step').textContent = '六次都摇完了';
@@ -271,6 +312,7 @@
       '<div class="head-body">' +
       '<p class="hex-name">' + esc(h.fullName) + '</p>' +
       '<p class="hex-sub">第 ' + h.seq + ' 卦 · ' + esc(h.notation) + '</p>' +
+      '<p class="hex-cat">所问：' + esc(CAT_NAME[state.category] || '不分类别') + '</p>' +
       (ch ? '<div class="changed-row"><div class="changed-info">' +
         '<div class="t">变出来的卦</div>' +
         '<div class="n">' + esc(ch.fullName) + '</div>' +
@@ -299,9 +341,13 @@
 
     $('#result-body').innerHTML = html;
 
-    $('#hex-primary').appendChild(buildHex(h.bits, data.moving, { mark: true }));
+    $('#hex-primary').appendChild(buildHex(h.bits, data.moving, {
+      mark: true, label: hexAria(h, h.bits, data.movingIdx, '本卦 ')
+    }));
     if (ch && $('#hex-changed')) {
-      $('#hex-changed').appendChild(buildHex(ch.bits, null, { small: true }));
+      $('#hex-changed').appendChild(buildHex(ch.bits, null, {
+        small: true, label: hexAria(ch, ch.bits, [], '变出来的卦 ')
+      }));
     }
 
     loadYilin();
@@ -639,7 +685,7 @@
     if (!hex) { return ''; }
     if (r.kind === 'judgment') { return hex.judgment; }
     if (r.kind === 'line') { return (hex.lines[r.idx] || [''])[0]; }
-    if (r.kind === 'yong') { return (hex.yong || [''])[0]; }
+    if (r.kind === 'yong') { return String((hex.yong || [''])[0]).replace(/^用[九六]：/, ''); }
     return '';
   }
 
@@ -790,9 +836,11 @@
     var W = 750, PAD = 56, INNER = W - PAD * 2;
     var parts = [];
     var y = 0;
+    var breaks = [];                                  // 每行文字的「行间空当」，供 PDF 分页时避开文字
 
     function text(str, x, size, color, opts) {
       opts = opts || {};
+      if (typeof opts.y === 'number') { breaks.push(Math.max(0, opts.y - size * 1.15)); }
       return '<text x="' + x + '" y="' + opts.y + '" font-size="' + size +
         '" fill="' + color + '" font-family="-apple-system,PingFang SC,Microsoft YaHei,sans-serif"' +
         (opts.weight ? ' font-weight="' + opts.weight + '"' : '') +
@@ -965,7 +1013,7 @@
       '<rect width="' + W + '" height="' + H + '" fill="#fffdf8"/>' +
       parts.join('') + '</svg>';
 
-    return { svg: svg, w: W, h: H };
+    return { svg: svg, w: W, h: H, breaks: breaks.sort(function (a, b) { return a - b; }) };
   }
 
   function download(blob, filename) {
@@ -995,6 +1043,7 @@
       ctx.fillStyle = '#fffdf8';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      shotState.breaks = built.breaks.map(function (b) { return b * scale; });
       cb(canvas);
     };
     img.onerror = function () {
@@ -1003,8 +1052,9 @@
     img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(built.svg);
   }
 
-  /* 生成 PDF：把 JPEG 直接嵌进 PDF，按 A4 宽竖切多页，纯前端、不加任何库 */
-  function pdfFromJpeg(jpeg, w, h) {
+  /* 生成 PDF：把 JPEG 直接嵌进 PDF，按 A4 宽分页；
+     优先切在文字行与行之间，避免把一行字拦腰断开，纯前端、不加任何库 */
+  function pdfFromJpeg(jpeg, w, h, breaks) {
     function bytesOf(str) {
       var a = new Uint8Array(str.length);
       for (var i = 0; i < str.length; i++) { a[i] = str.charCodeAt(i) & 0xff; }
@@ -1012,7 +1062,25 @@
     }
     var PW = 595.28, PH = 841.89;                     // A4 宽高（pt）
     var ih = h * PW / w;                              // 图片按 A4 宽缩放后的总高
-    var pages = Math.max(1, Math.ceil(ih / PH));
+    var maxH = PH * w / PW;                           // 一页最多放得下多少图片像素高
+    var cuts = (breaks || []).filter(function (b) { return b > 0 && b < h; })
+      .sort(function (a, b) { return a - b; });
+
+    var bounds = [], start = 0, guard = 0;
+    while (start < h - 0.5 && guard++ < 500) {
+      var limit = start + maxH;
+      if (limit >= h) { bounds.push([start, h]); break; }
+      var cut = -1;
+      for (var i = 0; i < cuts.length; i++) {
+        if (cuts[i] > start + 24 && cuts[i] <= limit) { cut = cuts[i]; }
+      }
+      if (cut < 0) { cut = limit; }                   // 找不到行间空当才硬切
+      bounds.push([start, cut]);
+      start = cut;
+    }
+    if (!bounds.length) { bounds.push([0, h]); }
+
+    var pages = bounds.length;
     var kids = [], k;
     for (k = 0; k < pages; k++) { kids.push((4 + k) + ' 0 R'); }
 
@@ -1025,13 +1093,13 @@
       ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpeg.length + ' >>', jpeg);
 
     for (k = 0; k < pages; k++) {
-      var phk = Math.round(Math.min(PH, ih - k * PH) * 100) / 100;
+      var phk = Math.round((bounds[k][1] - bounds[k][0]) * PW / w * 100) / 100;
       add('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + PW + ' ' + phk + ']' +
         ' /Resources << /XObject << /Im0 3 0 R >> >> /Contents ' + (4 + pages + k) + ' 0 R >>');
     }
     for (k = 0; k < pages; k++) {
-      var ph = Math.round(Math.min(PH, ih - k * PH) * 100) / 100;
-      var shift = Math.round((k * PH + ph - ih) * 100) / 100;
+      var ph = Math.round((bounds[k][1] - bounds[k][0]) * PW / w * 100) / 100;
+      var shift = Math.round((bounds[k][0] * PW / w + ph - ih) * 100) / 100;
       var content = 'q 0 0 ' + PW + ' ' + ph + ' re W n 1 0 0 1 0 ' + shift +
         ' cm ' + PW + ' 0 0 ' + Math.round(ih * 100) / 100 + ' 0 0 cm /Im0 Do Q';
       add('<< /Length ' + content.length + ' >>', bytesOf(content));
@@ -1116,7 +1184,7 @@
   function shotPdf() {
     if (!shotState.canvas) { return; }
     try {
-      var pdf = pdfFromJpeg(jpegBytesOf(shotState.canvas), shotState.canvas.width, shotState.canvas.height);
+      var pdf = pdfFromJpeg(jpegBytesOf(shotState.canvas), shotState.canvas.width, shotState.canvas.height, shotState.breaks);
       download(pdf, shotState.name + '.pdf');
     } catch (e) {
       $('#shot-tip').textContent = '这个浏览器生成 PDF 失败，请改用「保存图片」，或在电脑上打开后再存。';
@@ -1133,7 +1201,7 @@
   function resetAll() {
     closeShot();
     state.values = [];
-    state.coins = ['bei', 'bei', 'bei'];
+    state.coins = [null, null, null];
     state.result = null;
     renderCoins();
     renderCastHex();
@@ -1144,7 +1212,7 @@
   /* 进入铜钱摇卦：清空旧进度，从头开始 */
   function enterCast() {
     state.values = [];
-    state.coins = ['bei', 'bei', 'bei'];
+    state.coins = [null, null, null];
     renderCoins();
     renderCastHex();
     switchScreen('cast');
@@ -1189,17 +1257,22 @@
   }
 
   /* ---------------- 术语弹窗 ---------------- */
+  var lastFocus = null;
   function showTip(term) {
     var body = ZG.GLOSSARY[term];
     if (!body) { return; }
+    lastFocus = document.activeElement;
     $('#tip-title').textContent = term;
     $('#tip-body').textContent = body;
     $('#mask').classList.add('show');
     $('#tip-modal').classList.add('show');
+    $('#tip-close').focus();
   }
   function closeTip() {
     $('#mask').classList.remove('show');
     $('#tip-modal').classList.remove('show');
+    if (lastFocus && lastFocus.focus) { lastFocus.focus(); }
+    lastFocus = null;
   }
 
   /* ---------------- 初始化 ---------------- */
@@ -1208,20 +1281,26 @@
     renderCoins();
     renderCastHex();
 
-    /* 硬币点击：默认「背」，点一下变「字」，再点切回「背」 */
+    /* 硬币点击：未选 → 字 → 背 → 未选，三枚都点过才允许记下 */
+    var COIN_CYCLE = { null: 'zi', zi: 'bei', bei: null };
     $$('#coins .coin').forEach(function (btn, i) {
       btn.addEventListener('click', function () {
-        state.coins[i] = state.coins[i] === 'bei' ? 'zi' : 'bei';   // 未选 → 背 → 字 → 背
+        state.coins[i] = COIN_CYCLE[state.coins[i] || 'null'];
         renderCoins();
         var nudge = $('#cast-nudge');
-        if (nudge) { nudge.hidden = false; }
+        if (nudge) {
+          nudge.hidden = false;
+          nudge.textContent = coinsReady()
+            ? '三枚都点好了？点下面的「记下这一次」。'
+            : '三枚都要点：点一下是「字」，再点一下是「背」。';
+        }
       });
     });
 
     $('#btn-confirm').addEventListener('click', commitCast);
 
     $('#btn-clear').addEventListener('click', function () {
-      state.coins = ['bei', 'bei', 'bei'];
+      state.coins = [null, null, null];
       renderCoins();
     });
 
@@ -1297,10 +1376,18 @@
       }
     });
 
-    /* 回车快速确认，方便桌面端体验 */
+    /* 回车快速确认，方便桌面端体验；焦点在别处的按钮上时不抢 */
     document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        if ($('#shot').classList.contains('show')) { closeShot(); return; }
+        if ($('#tip-modal').classList.contains('show')) { closeTip(); }
+        return;
+      }
       if (e.key !== 'Enter') { return; }
-      if ($('#screen-cast').classList.contains('active')) { commitCast(); }
+      if (!$('#screen-cast').classList.contains('active')) { return; }
+      var ae = document.activeElement;
+      if (ae && ae !== document.body && ae.id !== 'btn-confirm') { return; }
+      commitCast();
     });
   }
 

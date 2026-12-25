@@ -7,7 +7,7 @@
 <meta name="description" content="六爻占卜学习工具，用铜钱卦起卦：摇三枚硬币六次成卦，自动换算六七八九，按朱熹《易学启蒙》通行占法取用，附卦辞、爻辞及白话、分类白话解读、多流派解法与焦氏易林参考。">
 <title>六爻占卜 · 铜钱卦</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%232c2a26'/%3E%3Crect x='14' y='20' width='36' height='6' rx='2' fill='%23f7f4ed'/%3E%3Crect x='14' y='32' width='15' height='6' rx='2' fill='%23f7f4ed'/%3E%3Crect x='35' y='32' width='15' height='6' rx='2' fill='%23f7f4ed'/%3E%3Crect x='14' y='44' width='36' height='6' rx='2' fill='%23b03a2e'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=202612251">
 </head>
 <body>
 
@@ -62,13 +62,13 @@
       <p class="ask-tip">把问题问成一句能判断的话：<b>能不能成、什么时候、值不值</b>。一次只问一件事，比如「这笔钱投不投」，不要问「我今年运气如何」这种空泛的问题。</p>
       <p class="ask-tip"><b>想问的是哪一类？</b>选一个，结果里的白话解读就按这一类来说；拿不准就选「不分类别」。</p>
       <div class="cat-row" id="cat-row" role="radiogroup" aria-label="想问的类别">
-        <button type="button" class="cat-chip" data-cat="ce">事业</button>
-        <button type="button" class="cat-chip" data-cat="lo">感情</button>
-        <button type="button" class="cat-chip" data-cat="we">财运</button>
-        <button type="button" class="cat-chip" data-cat="ho">家宅</button>
-        <button type="button" class="cat-chip" data-cat="he">健康</button>
-        <button type="button" class="cat-chip" data-cat="ch">抉择</button>
-        <button type="button" class="cat-chip" data-cat="no">不分类别</button>
+        <button type="button" class="cat-chip" data-cat="ce" role="radio" aria-checked="false">事业</button>
+        <button type="button" class="cat-chip" data-cat="lo" role="radio" aria-checked="false">感情</button>
+        <button type="button" class="cat-chip" data-cat="we" role="radio" aria-checked="false">财运</button>
+        <button type="button" class="cat-chip" data-cat="ho" role="radio" aria-checked="false">家宅</button>
+        <button type="button" class="cat-chip" data-cat="he" role="radio" aria-checked="false">健康</button>
+        <button type="button" class="cat-chip" data-cat="ch" role="radio" aria-checked="false">抉择</button>
+        <button type="button" class="cat-chip" data-cat="no" role="radio" aria-checked="false">不分类别</button>
       </div>
       <p class="ask-tip">合十静心，把你想问的问题默念三遍，再开始摇卦。</p>
     </div>
@@ -104,7 +104,7 @@
       <ol class="howto-list">
         <li><b>找三枚一样的硬币。</b>面值相同就行。约定：有字的一面叫「字」，另一面叫「背」。</li>
         <li><b>合十静心，把问题默念三遍。</b>三枚硬币扣在掌心，双手合十摇动，心里只想着这一件事。</li>
-        <li><b>掷一次，照实点字、背。</b>三枚默认都是「背」，哪一枚是「字」就点一下，点错再点一下切回；对好了再点「记下这一次」。</li>
+        <li><b>掷一次，照实点字、背。</b>三枚都要点：点一下是「字」，再点一下是「背」，再点回到未选；三枚都点过，才能点「记下这一次」。</li>
         <li><b>一共掷六次。</b>第一次是最下面一位，依次往上叠，六次从下往上成卦。</li>
       </ol>
       <p class="howto-note">换算（工具自动算，不用你记）：</p>
@@ -124,19 +124,19 @@
   <!-- ============ 二、铜钱摇卦 ============ -->
   <section class="screen" id="screen-cast">
     <p class="step-label" id="cast-step">第 1 次 · 最下一位</p>
-    <p class="hint">投一次三枚硬币，照实际结果点出每一枚是「字」还是「背」：三枚默认都是「背」，哪一枚是「字」就点一下，点错了再点一下切回「背」；对好了再点<b>「记下这一次」</b>，记完再投下一次。六次从下往上叠成卦。</p>
+    <p class="hint">投一次三枚硬币，照实际结果点出每一枚是「字」还是「背」：点一下是<b>「字」</b>，再点一下是<b>「背」</b>，再点回到未选。三枚都点过，才能点<b>「记下这一次」</b>；记完再投下一次。六次从下往上叠成卦。</p>
 
     <div class="coins" id="coins">
       <div class="coin-wrap">
-        <button class="coin" type="button" data-face="bei">背</button>
+        <button class="coin" type="button" data-face="none" aria-label="第一枚：未选，点一下是字">？</button>
         <span class="coin-tag">一枚</span>
       </div>
       <div class="coin-wrap">
-        <button class="coin" type="button" data-face="bei">背</button>
+        <button class="coin" type="button" data-face="none" aria-label="第二枚：未选，点一下是字">？</button>
         <span class="coin-tag">二枚</span>
       </div>
       <div class="coin-wrap">
-        <button class="coin" type="button" data-face="bei">背</button>
+        <button class="coin" type="button" data-face="none" aria-label="第三枚：未选，点一下是字">？</button>
         <span class="coin-tag">三枚</span>
       </div>
     </div>
@@ -146,7 +146,7 @@
 
     <div class="cast-actions">
       <button class="btn primary" id="btn-confirm" type="button">记下这一次</button>
-      <button class="btn ghost" id="btn-clear" type="button">重置为三背</button>
+      <button class="btn ghost" id="btn-clear" type="button">全部清空</button>
     </div>
 
     <div class="hex-preview">
@@ -188,7 +188,7 @@
 <div class="mask" id="mask"></div>
 
 <!-- 结果图预览（长按保存 / 下载图片 / 存为 PDF） -->
-<div class="shot" id="shot" aria-hidden="true">
+<div class="shot" id="shot" aria-hidden="true" role="dialog" aria-modal="true" aria-label="结果图预览">
   <div class="shot-bar">
     <span class="shot-name">结果图</span>
     <button class="shot-x" id="shot-close" type="button" aria-label="关闭">×</button>
@@ -202,39 +202,39 @@
 </div>
 
 <!-- 术语弹窗 -->
-<div class="tip-modal" id="tip-modal">
+<div class="tip-modal" id="tip-modal" role="dialog" aria-modal="true" aria-labelledby="tip-title">
   <h4 id="tip-title">术语</h4>
   <p id="tip-body"></p>
   <button class="tip-close" id="tip-close" type="button">知道了</button>
 </div>
 
-<script src="js/data/trigrams.js"></script>
-<script src="js/data/cat-base.js"></script>
-<script src="js/data/hexagrams-a.js"></script>
-<script src="js/data/hexagrams-b.js"></script>
-<script src="js/data/plain-a.js"></script>
-  <script src="js/data/plain-b.js"></script>
-  <script src="js/data/yong-plain.js"></script>
-<script src="js/data/wording.js"></script>
-  <script src="js/data/wording-scenes.js"></script>
-  <script src="js/data/yilin-sense.js"></script>
-<script src="js/data/readings.js"></script>
-<script src="js/data/line-readings-1.js"></script>
-<script src="js/data/line-readings-2.js"></script>
-<script src="js/data/line-readings-3.js"></script>
-<script src="js/data/line-readings-4.js"></script>
-<script src="js/data/line-scenes-1.js"></script>
-<script src="js/data/line-scenes-2.js"></script>
-<script src="js/data/line-scenes-3.js"></script>
-<script src="js/data/cat/we.js"></script>
-<script src="js/data/cat/ce.js"></script>
-<script src="js/data/cat/lo.js"></script>
-<script src="js/data/cat/ho.js"></script>
-<script src="js/data/cat/he.js"></script>
-<script src="js/data/cat/ch.js"></script>
-<script src="js/engine.js"></script>
-<script src="js/data/learn.js"></script>
-<script src="js/ui.js?v=202612231"></script>
+<script src="js/data/trigrams.js?v=202612251"></script>
+<script src="js/data/cat-base.js?v=202612251"></script>
+<script src="js/data/hexagrams-a.js?v=202612251"></script>
+<script src="js/data/hexagrams-b.js?v=202612251"></script>
+<script src="js/data/plain-a.js?v=202612251"></script>
+  <script src="js/data/plain-b.js?v=202612251"></script>
+  <script src="js/data/yong-plain.js?v=202612251"></script>
+<script src="js/data/wording.js?v=202612251"></script>
+  <script src="js/data/wording-scenes.js?v=202612251"></script>
+  <script src="js/data/yilin-sense.js?v=202612251"></script>
+<script src="js/data/readings.js?v=202612251"></script>
+<script src="js/data/line-readings-1.js?v=202612251"></script>
+<script src="js/data/line-readings-2.js?v=202612251"></script>
+<script src="js/data/line-readings-3.js?v=202612251"></script>
+<script src="js/data/line-readings-4.js?v=202612251"></script>
+<script src="js/data/line-scenes-1.js?v=202612251"></script>
+<script src="js/data/line-scenes-2.js?v=202612251"></script>
+<script src="js/data/line-scenes-3.js?v=202612251"></script>
+<script src="js/data/cat/we.js?v=202612251"></script>
+<script src="js/data/cat/ce.js?v=202612251"></script>
+<script src="js/data/cat/lo.js?v=202612251"></script>
+<script src="js/data/cat/ho.js?v=202612251"></script>
+<script src="js/data/cat/he.js?v=202612251"></script>
+<script src="js/data/cat/ch.js?v=202612251"></script>
+<script src="js/engine.js?v=202612251"></script>
+<script src="js/data/learn.js?v=202612251"></script>
+<script src="js/ui.js?v=202612251"></script>
 <script src="js/casts.js?v=20261222"></script>
 </body>
 </html>

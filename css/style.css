@@ -10,6 +10,7 @@
   --ink-soft: #6b655c;
   --line: #e3ddd0;
   --gold: #a8823c;
+  --gold-ink: #8a6520;   /* 金色文字用这一档，正文对比度 4.8 以上 */
   --red: #b03a2e;
   --red-soft: #f7e7e4;
   --radius: 14px;
@@ -75,7 +76,7 @@ main { max-width: 560px; margin: 0 auto; padding: 4px 16px calc(20px + env(safe-
 .step-label {
   font-size: 14px;
   letter-spacing: 2px;
-  color: var(--gold);
+  color: var(--gold-ink);
   margin: 8px 0 4px;
   font-weight: 600;
 }
@@ -103,7 +104,7 @@ main { max-width: 560px; margin: 0 auto; padding: 4px 16px calc(20px + env(safe-
 .coin[data-face="none"] {
   background: #fffdf8;
   border: 2px dashed #d9cfbd;
-  color: #b9ae9c;
+  color: #8b8175;
 }
 .coin[data-face="bei"] {
   background: var(--ink);
@@ -173,13 +174,13 @@ main { max-width: 560px; margin: 0 auto; padding: 4px 16px calc(20px + env(safe-
 .link-btn {
   border: 0;
   background: none;
-  color: var(--gold);
+  color: var(--gold-ink);
   font: inherit;
   font-size: 13px;
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
-  padding: 0 2px;
+  padding: 4px 2px;
 }
 
 /* ---------- 六爻卦图（纯 CSS） ---------- */
@@ -256,6 +257,7 @@ main { max-width: 560px; margin: 0 auto; padding: 4px 16px calc(20px + env(safe-
   font-weight: 600;
 }
 .hex-sub { margin: 2px 0 0; font-size: 11px; color: var(--ink-soft); white-space: nowrap; }
+.hex-cat { margin: 6px 0 0; font-size: 12px; letter-spacing: 1px; color: var(--gold-ink); }
 
 .head-body { flex: 1; min-width: 0; }
 .badge {
@@ -286,7 +288,7 @@ main { max-width: 560px; margin: 0 auto; padding: 4px 16px calc(20px + env(safe-
 .sec-title {
   font-size: 13px;
   letter-spacing: 2px;
-  color: var(--gold);
+  color: var(--gold-ink);
   margin: 0 0 10px;
   font-weight: 600;
 }
@@ -413,7 +415,7 @@ details.fold p { margin: 10px 0 0; font-size: 14px; line-height: 1.9; color: #3d
   display: none;
 }
 .yilin-box.show { display: block; }
-.yilin-box .yl-head { font-size: 12px; color: var(--gold); letter-spacing: 1px; margin-bottom: 6px; }
+.yilin-box .yl-head { font-size: 12px; color: var(--gold-ink); letter-spacing: 1px; margin-bottom: 6px; }
 .yilin-box .yl-empty { color: var(--ink-soft); font-size: 13px; }
 
 .result-actions { display: flex; gap: 10px; margin: 16px 0 8px; }
@@ -424,7 +426,7 @@ details.fold p { margin: 10px 0 0; font-size: 14px; line-height: 1.9; color: #3d
   font-size: 11px;
   line-height: 1.6;
   text-align: center;
-  color: #a39b91;
+  color: #726b62;
 }
 
 /* ---------- 设置面板 / 术语弹窗 / 提示 ---------- */
@@ -452,7 +454,7 @@ details.fold p { margin: 10px 0 0; font-size: 14px; line-height: 1.9; color: #3d
   box-shadow: 0 12px 40px rgba(0, 0, 0, .18);
 }
 .tip-modal.show { opacity: 1; pointer-events: auto; transform: translate(-50%, -50%) scale(1); }
-.tip-modal h4 { margin: 0 0 8px; font-size: 15px; letter-spacing: 1px; color: var(--gold); }
+.tip-modal h4 { margin: 0 0 8px; font-size: 15px; letter-spacing: 1px; color: var(--gold-ink); }
 .tip-modal p { margin: 0; font-size: 14px; line-height: 1.9; }
 .tip-modal .tip-close {
   margin-top: 14px;
@@ -474,7 +476,7 @@ details.fold p { margin: 10px 0 0; font-size: 14px; line-height: 1.9; color: #3d
   width: 16px; height: 16px;
   border-radius: 50%;
   border: 1px solid #c9c1b1;
-  color: #a09889;
+  color: #8b8175;
   font-size: 10px;
   line-height: 1;
   margin-left: 4px;
@@ -531,7 +533,7 @@ details.fold p { margin: 10px 0 0; font-size: 14px; line-height: 1.9; color: #3d
   margin: 0;
   font-size: 12.5px;
   line-height: 1.85;
-  color: #857d72;
+  color: #6b655c;
   text-align: justify;
 }
 .note-text b { color: #5f5749; font-weight: 600; }
@@ -583,7 +585,7 @@ details.fold p { margin: 10px 0 0; font-size: 14px; line-height: 1.9; color: #3d
   margin: 8px 0 0;
   font-size: 11.5px;
   line-height: 1.7;
-  color: #9a938a;
+  color: #776f65;
 }
 .yl-diff {
   margin: 10px 0 0;
@@ -595,7 +597,7 @@ details.fold p { margin: 10px 0 0; font-size: 14px; line-height: 1.9; color: #3d
   margin: 10px 0 0;
   font-size: 11.5px;
   line-height: 1.7;
-  color: #9a938a;
+  color: #776f65;
 }
 
 /* ---------- 首页使用说明 ---------- */
@@ -630,7 +632,7 @@ details.fold p { margin: 10px 0 0; font-size: 14px; line-height: 1.9; color: #3d
   margin: 10px 0 0;
   font-size: 11.5px;
   line-height: 1.7;
-  color: #9a938a;
+  color: #776f65;
 }
 
 /* 起卦页「记得记下此爻」提醒 */
@@ -650,7 +652,7 @@ details.fold p { margin: 10px 0 0; font-size: 14px; line-height: 1.9; color: #3d
   margin: 0 auto 10px;
   text-align: center;
   font-size: 12px;
-  color: #9a8f80;
+  color: #776f65;
   letter-spacing: .02em;
 }
 .visits b { color: #8a6a3c; font-weight: 600; }
@@ -731,7 +733,7 @@ details.fold p { margin: 10px 0 0; font-size: 14px; line-height: 1.9; color: #3d
   margin: 12px 0 0;
   font-size: 12px;
   line-height: 1.7;
-  color: #a2988a;
+  color: #776f65;
 }
 
 /* 结果页：宜 / 忌 行动提示 */
@@ -767,7 +769,7 @@ details.fold p { margin: 10px 0 0; font-size: 14px; line-height: 1.9; color: #3d
   margin: 10px 0 0;
   font-size: 12.5px;
   line-height: 1.8;
-  color: #8b8175;
+  color: #6f675c;
 }
 .ask-tip b { color: #8a5a2b; font-weight: 600; }
 .ask-card .ask-note { margin: 0 0 12px; font-size: 12.5px; line-height: 1.8; color: #928878; }
@@ -813,13 +815,13 @@ details.fold p { margin: 10px 0 0; font-size: 14px; line-height: 1.9; color: #3d
 /* ---------- 结果页：卦文与解读 ---------- */
 .txt-item { padding: 12px 0; border-bottom: 1px dashed var(--line); }
 .txt-item:last-child { border-bottom: 0; padding-bottom: 0; }
-.txt-head { margin: 0 0 4px; font-size: 11px; letter-spacing: 1px; color: var(--gold); }
+.txt-head { margin: 0 0 4px; font-size: 11px; letter-spacing: 1px; color: var(--gold-ink); }
 .txt-body { margin: 0; font-size: 16px; line-height: 1.9; color: var(--ink); }
 .txt-plain { margin: 4px 0 0; font-size: 14px; line-height: 1.85; color: var(--ink-soft); }
 
 .read-card .read-body { margin: 0 0 14px; font-size: 15px; line-height: 2; color: var(--ink); }
 .read-card .read-body:last-child { margin-bottom: 0; }
-.read-card .read-lead { color: var(--gold); }
+.read-card .read-lead { color: var(--gold-ink); }
 .read-card .read-yi { padding-left: 12px; border-left: 2px solid #cfe0c4; }
 .read-card .read-no { padding-left: 12px; border-left: 2px solid #eccfc8; }
 .read-card .read-end { color: #5d574e; }
@@ -836,7 +838,7 @@ details.fold p { margin: 10px 0 0; font-size: 14px; line-height: 1.9; color: #3d
 }
 .school-fold > summary {
   cursor: pointer; font-size: 13.5px; letter-spacing: 1px;
-  color: var(--gold); list-style: none; user-select: none;
+  color: var(--gold-ink); list-style: none; user-select: none;
 }
 .school-fold > summary::-webkit-details-marker { display: none; }
 .school-fold > summary::before { content: '▸ '; }
@@ -845,7 +847,7 @@ details.fold p { margin: 10px 0 0; font-size: 14px; line-height: 1.9; color: #3d
 .school-name {
   display: inline-block; margin-right: 8px; padding: 1px 8px;
   border-radius: 20px; background: rgba(168, 130, 60, .14);
-  color: var(--gold); font-size: 12px; white-space: nowrap;
+  color: var(--gold-ink); font-size: 12px; white-space: nowrap;
 }
 .school-note { margin: 12px 0 0; font-size: 12px; line-height: 1.8; color: var(--ink-soft); }
 
@@ -860,7 +862,7 @@ details.fold p { margin: 10px 0 0; font-size: 14px; line-height: 1.9; color: #3d
 /* 尚秉和注（折叠） */
 .yl-note { margin: 12px 0 0; }
 .yl-note-det { border-top: 1px dashed #e3ddd0; padding-top: 10px; }
-.yl-note-det summary { cursor: pointer; font-size: 13px; color: var(--gold); list-style: none; }
+.yl-note-det summary { cursor: pointer; font-size: 13px; color: var(--gold-ink); list-style: none; }
 .yl-note-det summary::-webkit-details-marker { display: none; }
 .yl-note-det summary::before { content: '▸ '; }
 .yl-note-det[open] summary::before { content: '▾ '; }
@@ -1016,7 +1018,7 @@ details.fold p { margin: 10px 0 0; font-size: 14px; line-height: 1.9; color: #3d
 }
 .learn-tab.on {
   color: #fff;
-  background: var(--gold);
+  background: var(--gold-ink);
   box-shadow: 0 3px 10px rgba(168, 130, 60, .32);
 }
 
